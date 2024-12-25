@@ -1,0 +1,102 @@
+/*
+ ******************************************************************************
+ * @file           : midi.c
+ * @brief          : MIDI serial command handler
+ ******************************************************************************
+ * @attention
+ *
+ * Copyright [2025] [Kyler J Kidd]
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ ******************************************************************************
+ */
+
+#include "stdint.h"
+#include "string.h"
+#include "usart.h"
+
+#include "midi.h"
+#include "serial.h"
+#include "system.h"
+
+void MIDI_Decode_Handler() {
+
+    int error_check = 1;
+
+    int status_byte = sys.midi_buf[0];
+    int data_byte1  = sys.midi_buf[1];
+    int data_byte2  = sys.midi_buf[2];
+
+    if (status_byte < 0x80) { // if the status byte is less than 128, it is assumed to be ASCII and a system level command
+
+        Serial_Command_Handler();
+
+        sys.temp_buf_index = 0;
+        memset(sys.midi_buf, '\0', 3); // clear buffer of old data
+
+        return;
+    }
+
+    sys.midi_data_present = 0; // reset interrupt flag
+
+    status_byte = (0xF0 & status_byte); // mask out MIDI channel byte
+
+    if (status_byte == 0x80) {
+        sys.note_status_bit    = 0; // note off
+        sys.midi_note_input    = data_byte1;
+        sys.midi_note_velocity = data_byte2;
+
+        sys.gate = 0;
+        Gate_Control();
+        error_check = 0;
+    } else if (status_byte == 0x90) {
+        sys.note_status_bit    = 1; // note on
+        sys.midi_note_input    = data_byte1;
+        sys.midi_note_velocity = data_byte2;
+
+        sys.gate = 1;
+        Gate_Control();
+        error_check = 0;
+    } else {
+        sys.note_status_bit = -1; // invalid status command
+    }
+
+    Command_Blink_Status_LED(error_check); // report no error
+
+    sys.temp_buf_index = 0;
+    memset(sys.midi_buf, '\0', 3); // clear buffer of old data
+
+    return;
+}
+
+void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart) {
+
+    sys.midi_buf[sys.temp_buf_index] = sys.temp_buf[0]; // store the received byte into midi_buf
+
+    // check for reset command input
+    if (sys.temp_buf[0] == 'R') {
+        sys.midi_data_present = 1; // set flag
+    }
+
+    // increment the buffer index
+    if (++sys.temp_buf_index >= 3) {
+        sys.temp_buf_index = 0; // reset index after storing 3 bytes (to start a new group)
+        sys.midi_data_present = 1; // set flag to indicate a complete command has been entered
+    }
+
+    // reset interrupt for next byte
+    HAL_UART_Receive_IT(&huart2, sys.temp_buf, 1);
+
+}
+

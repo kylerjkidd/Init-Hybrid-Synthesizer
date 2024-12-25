@@ -1,0 +1,9 @@
+../Core/Src/note.c:39:7:Calculate_Frequency	16	static
+../Core/Src/note.c:43:7:Calculate_Modulation_Index	24	static
+../Core/Src/note.c:67:7:Calculate_Modulation_Ratio	24	static
+../Core/Src/note.c:81:9:Synthesize_Sine_Wave_FM	48	static
+../Core/Src/note.c:89:9:Synthesize_Sine_Wave	32	static
+../Core/Src/note.c:97:9:Synthesize_Pulse_Wave	32	static
+../Core/Src/note.c:106:9:Synthesize_Triangle_Wave	24	static
+../Core/Src/note.c:122:9:Synthesize_Sawtooth_Wave	24	static
+../Core/Src/note.c:130:5:Waveform_Synthesis_Handler	32088	static

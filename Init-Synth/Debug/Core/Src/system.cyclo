@@ -1,0 +1,8 @@
+../Core/Src/system.c:40:6:System_Reset_Initialize	1
+../Core/Src/system.c:94:6:Write_Protect_Control	1
+../Core/Src/system.c:102:6:MIDI_Port_Control	1
+../Core/Src/system.c:113:6:Gate_Control	1
+../Core/Src/system.c:121:6:Command_Response_Handler	5
+../Core/Src/system.c:153:5:Command_Error_Check	9
+../Core/Src/system.c:170:6:Command_Blink_Status_LED	2
+../Core/Src/system.c:181:6:HAL_TIM_PeriodElapsedCallback	6

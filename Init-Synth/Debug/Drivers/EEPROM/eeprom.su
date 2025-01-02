@@ -1,5 +1,5 @@
 ../Drivers/EEPROM/eeprom.c:31:9:Readback_Checksum	40	static
-../Drivers/EEPROM/eeprom.c:41:5:EEPROM_Write_Page	40	static
-../Drivers/EEPROM/eeprom.c:55:5:EEPROM_Read_Page	40	static
-../Drivers/EEPROM/eeprom.c:66:5:EEPROM_Write_Byte	40	static
-../Drivers/EEPROM/eeprom.c:77:5:EEPROM_Read_Byte	40	static
+../Drivers/EEPROM/eeprom.c:42:5:EEPROM_Write_Page	40	static
+../Drivers/EEPROM/eeprom.c:56:5:EEPROM_Read_Page	40	static
+../Drivers/EEPROM/eeprom.c:67:5:EEPROM_Write_Byte	40	static
+../Drivers/EEPROM/eeprom.c:78:5:EEPROM_Read_Byte	40	static

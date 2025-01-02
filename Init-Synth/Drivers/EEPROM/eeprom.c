@@ -31,9 +31,10 @@
 uint8_t Readback_Checksum(int preset_slot) {
 
     uint8_t i2c_buf[1];
+    uint8_t block_address = PRESET_BLOCK;
     uint8_t checksum_address = (0x3F + (0x30 * preset_slot));
 
-    HAL_I2C_Mem_Read(&hi2c3, EEPROM_ADDR, checksum_address, I2C_MEMADD_SIZE_8BIT, i2c_buf, 1, 10);
+    HAL_I2C_Mem_Read(&hi2c3, block_address, checksum_address, I2C_MEMADD_SIZE_8BIT, i2c_buf, 1, 10);
 
     return i2c_buf[0];
 }

@@ -46,8 +46,8 @@ Core/Src/serial.o: ../Core/Src/serial.c ../Core/Inc/gpio.h \
  ../Middlewares/ST/STM32_USB_Device_Library/Core/Inc/usbd_ctlreq.h \
  C:/Users/Implacable/STM32CubeIDE/workspace_1.15.0/Init-Test-2/Drivers/Audio_DAC/audiodac.h \
  C:/Users/Implacable/Documents/GitHub/Init-Hybrid-Synthesizer/Init-Synth/Drivers/EEPROM/eeprom.h \
- ../Core/Inc/synth.h ../Core/Inc/system.h ../Core/Inc/note.h \
- ../Core/Inc/preset.h ../Core/Inc/serial.h
+ ../Core/Inc/synth.h ../Core/Inc/system.h ../Core/Inc/midi.h \
+ ../Core/Inc/note.h ../Core/Inc/preset.h ../Core/Inc/serial.h
 ../Core/Inc/gpio.h:
 ../Core/Inc/main.h:
 ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal.h:
@@ -101,6 +101,7 @@ C:/Users/Implacable/STM32CubeIDE/workspace_1.15.0/Init-Test-2/Drivers/Audio_DAC/
 C:/Users/Implacable/Documents/GitHub/Init-Hybrid-Synthesizer/Init-Synth/Drivers/EEPROM/eeprom.h:
 ../Core/Inc/synth.h:
 ../Core/Inc/system.h:
+../Core/Inc/midi.h:
 ../Core/Inc/note.h:
 ../Core/Inc/preset.h:
 ../Core/Inc/serial.h:

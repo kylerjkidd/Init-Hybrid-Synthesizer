@@ -38,7 +38,8 @@ void MIDI_Decode_Handler() {
     int data_byte1  = sys.midi_buf[1];
     int data_byte2  = sys.midi_buf[2];
 
-    if (status_byte < 0x80) { // if the status byte is less than 128, it is assumed to be ASCII and a system level command
+    // check if the status byte is 7-bit ASCII (a system level command)
+    if (status_byte < 0x80) {
 
         Serial_Command_Handler();
 
@@ -72,7 +73,7 @@ void MIDI_Decode_Handler() {
         sys.note_status_bit = -1; // invalid status command
     }
 
-    Command_Blink_Status_LED(error_check); // report no error
+    Command_Blink_Status_LED(error_check); // report error status
 
     sys.temp_buf_index = 0;
     memset(sys.midi_buf, '\0', 3); // clear buffer of old data

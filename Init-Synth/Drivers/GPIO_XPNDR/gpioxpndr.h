@@ -29,7 +29,8 @@
 #include "stdbool.h"
 
 // GPIO EXPANDER ADDRESS (8bits)
-#define GPIO_ADDR      0xEE
+#define GPIO_ADDR      0xEE // rev 05
+//#define GPIO_ADDR      0xE8 // rev A
 
 #define GPIO_IN_PORT0  0x00
 #define GPIO_IN_PORT1  0x01

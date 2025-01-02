@@ -306,7 +306,7 @@ void Envelope_Mode_Control() {
 void Envelope_Digital_Pot_Control() {
 
     Digital_Pot_Wiper_Set(8, SynthParameters.env_attack_rate, 0); // set envelope attack rate
-    Digital_Pot_Wiper_Set(9, SynthParameters.env_release_rate, 0); // set envelop release rate
+    Digital_Pot_Wiper_Set(9, SynthParameters.env_release_rate, 1); // set envelop release rate
     Digital_Pot_Wiper_Set(10, SynthParameters.env_decay_rate, 0); // set decay rate and sustain level
 
     return;

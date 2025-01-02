@@ -32,10 +32,10 @@
 
 #include "midi.h"
 #include "note.h"
+#include "serial.h"
 #include "synth.h"
 #include "system.h"
 
-// function to calculate the frequency of a given note
 float Calculate_Frequency(float note_number) {
     return A4_FREQ * powf(2.0, (note_number - 69.0) / 12.0); // MIDI note number for A4 is 69
 }
@@ -222,6 +222,7 @@ int Waveform_Synthesis_Handler(int midi_note, int velocity) {
         i += 2;
     }
 
+    // while a key is held, the audio DAC will output the generated waveforms on loop
     while (sys.note_status_bit == 1) {
 
         res = HAL_I2S_Transmit(&hi2s2, (uint16_t*) signal, nsamples, 1000);
@@ -229,8 +230,14 @@ int Waveform_Synthesis_Handler(int midi_note, int velocity) {
             return 1;
         }
 
-        if ((sys.midi_data_present == 1)) {
+        // check for note off command in either MIDI or USB buffer
+        if (sys.midi_data_present == 1) {
             MIDI_Decode_Handler();
+            break;
+        }
+
+        if (sys.usb_data_present == 1) {
+            Serial_Command_Handler();
             break;
         }
 

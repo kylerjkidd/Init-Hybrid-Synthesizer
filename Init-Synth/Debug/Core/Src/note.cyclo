@@ -6,4 +6,4 @@
 ../Core/Src/note.c:97:9:Synthesize_Pulse_Wave	2
 ../Core/Src/note.c:106:9:Synthesize_Triangle_Wave	3
 ../Core/Src/note.c:122:9:Synthesize_Sawtooth_Wave	1
-../Core/Src/note.c:130:5:Waveform_Synthesis_Handler	17
+../Core/Src/note.c:130:5:Waveform_Synthesis_Handler	18

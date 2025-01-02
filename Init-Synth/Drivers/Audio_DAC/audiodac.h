@@ -26,6 +26,7 @@
 #ifndef AUDIO_DAC_AUDIODAC_H_
 #define AUDIO_DAC_AUDIODAC_H_
 
+// GPIO EXPANDER ADDRESS (8bits)
 #define DAC_ADDR 0x8E
 
 #define DAC_REG_VOL_L 			0x40

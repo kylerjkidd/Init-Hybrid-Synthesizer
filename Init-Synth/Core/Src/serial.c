@@ -31,6 +31,7 @@
 
 #include "audiodac.h"
 #include "eeprom.h"
+#include "midi.h"
 #include "note.h"
 #include "preset.h"
 #include "serial.h"
@@ -53,6 +54,21 @@ void Serial_Command_Handler() {
         command_byte = sys.usb_vcp_buffer[0];
         address_byte = sys.usb_vcp_buffer[1];
         data_byte    = sys.usb_vcp_buffer[2];
+
+        // check if USB data is a MIDI command
+        if (command_byte > 0x7F) {
+
+            // pass USB command to MIDI buffer
+            sys.midi_buf[0] = sys.usb_vcp_buffer[0];
+            sys.midi_buf[1] = sys.usb_vcp_buffer[1];
+            sys.midi_buf[2] = sys.usb_vcp_buffer[2];
+
+            MIDI_Decode_Handler();
+
+            memset(sys.usb_vcp_buffer, '\0', 64); // clear buffer of old data
+
+            return;
+        }
 
     }
 
@@ -144,6 +160,7 @@ void Serial_Command_Handler() {
 
     memset(sys.usb_vcp_buffer, '\0', 64); // clear buffer of old data
 
+    return;
 }
 
 // ===========================================================================================================
@@ -377,10 +394,10 @@ void Envelope_Loop_Mode_Decode(int data) {
 
     if (data == 0) { // disable loop mode
         SynthParameters.env_en = 1;
-        SynthParameters.env_loop = 1;
+        SynthParameters.env_loop = 0;
     } else if (data == 1) { // enable loop mode
         SynthParameters.env_en = 1;
-        SynthParameters.env_loop = 0;
+        SynthParameters.env_loop = 1;
     }
 
     return;

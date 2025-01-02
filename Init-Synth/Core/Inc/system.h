@@ -51,6 +51,10 @@
 #define USB_RENUM_PORT GPIOB
 #define USB_RENUM_PIN  GPIO_PIN_5
 
+// pin used to re-enumerate USB interface (for debug)
+//#define USB_RENUM_PORT GPIOA
+//#define USB_RENUM_PIN  GPIO_PIN_8
+
 // toggle polarity of MIDI UART output
 #define MIDI_TX_POL_PORT 0
 #define MIDI_TX_POL_PIN 2

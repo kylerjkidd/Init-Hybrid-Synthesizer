@@ -148,14 +148,6 @@
 #define CS7_PORT GPIOC
 #define CS7_PIN GPIO_PIN_13
 
-//// chip select for envelope attack threshold
-//#define CS8_PORT GPIOC
-//#define CS8_PIN GPIO_PIN_4
-//
-//// chip select for envelope release threshold
-//#define CS9_PORT GPIOA
-//#define CS9_PIN GPIO_PIN_7
-
 // chip select for envelope attack threshold
 #define CS8_PORT GPIOA
 #define CS8_PIN GPIO_PIN_7

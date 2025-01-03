@@ -33,8 +33,8 @@
 #define VCA_MOD_SOURCE_DEFAULT      1
 #define VCA_BYPASS_DEFAULT          1
 #define VCF_MOD_SOURCE_DEFAULT      1
-#define FM1_ENABLE_DEFAULT          1
-#define FM2_ENABLE_DEFAULT          1
+#define FM1_ENABLE_DEFAULT          0
+#define FM2_ENABLE_DEFAULT          0
 #define ENV_INVERT_MODE_DEFAULT     0
 #define ENV_LOOP_MODE_DEFAULT       0
 #define LFO_WAVEFORM_DEFAULT        1

@@ -27,6 +27,7 @@
 #define INC_NOTE_H_
 
 #define sample_rate 16000 // Number of samples per second
+#define HALF_BUFFER_SIZE (sample_rate_q / 2)
 #define TAU (2.0 * M_PI)
 #define NUM_NOTES 88 // Number of keys on a piano
 #define A4_FREQ 440.0 // Frequency of A4 (in Hz)
@@ -44,6 +45,13 @@ int16_t Synthesize_Pulse_Wave(float t, float freq, float duty_cycle);
 int16_t Synthesize_Triangle_Wave(float t, float freq);
 int16_t Synthesize_Sawtooth_Wave(float t, float freq);
 
+void Reset_Phases();
+
 int Waveform_Synthesis_Handler(int midi_note, int velocity);
+
+void Start_Synth_DMA(int midi_note, int velocity);
+void Stop_Synth_DMA(void);
+void Fill_Audio_Buffer(uint16_t start_idx, uint16_t length);
+
 
 #endif /* INC_NOTE_H_ */

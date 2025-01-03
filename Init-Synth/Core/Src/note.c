@@ -225,7 +225,7 @@ int Waveform_Synthesis_Handler(int midi_note, int velocity) {
     // while a key is held, the audio DAC will output the generated waveforms on loop
     while (sys.note_status_bit == 1) {
 
-        res = HAL_I2S_Transmit_DMA(&hi2s2, (uint16_t*) signal, nsamples);
+        res = HAL_I2S_Transmit(&hi2s2, (uint16_t*) signal, nsamples, 10);
         if (res != HAL_OK) {
             return 1;
         }
@@ -245,4 +245,3 @@ int Waveform_Synthesis_Handler(int midi_note, int velocity) {
 
     return 0;
 }
-

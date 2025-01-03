@@ -117,9 +117,12 @@ int main(void)
   MX_USB_Device_Init();
   MX_USART2_UART_Init();
   MX_TIM6_Init();
+  MX_TIM7_Init();
   /* USER CODE BEGIN 2 */
 
     HAL_TIM_Base_Start_IT(&htim6); // start timer for LED control
+
+    HAL_TIM_Base_Start_IT(&htim7); // start timer for sequencer
 
     System_Reset_Initialize();
 

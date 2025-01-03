@@ -40,8 +40,8 @@
 #define LFO_WAVEFORM_DEFAULT        1
 
 // waveform synthesis settings
-#define OSCILLATOR1_DEFAULT         1
-#define OSCILLATOR2_DEFAULT         1
+#define OSCILLATOR1_DEFAULT         4
+#define OSCILLATOR2_DEFAULT         4
 #define NOTE_OFFSET1_DEFAULT        12
 #define NOTE_OFFSET2_DEFAULT        12
 #define DETUNE_OSC1_DEFAULT         100

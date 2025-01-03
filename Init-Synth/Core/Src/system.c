@@ -41,7 +41,7 @@ void System_Reset_Initialize(){
 
     // firmware version
     sys.major_version = 9;
-    sys.minor_version = 0;
+    sys.minor_version = 1;
     sys.revision      = 1;
 
 	// system controls
@@ -64,7 +64,13 @@ void System_Reset_Initialize(){
 	sys.usb_data_present = 0;
 	sys.midi_data_present = 0;
 
-	// midi variables
+    // step sequencer variables
+	sys.seq_note_buffer[16];
+    sys.seq_vel_buffer[16];
+    sys.tempo = 120;
+
+    // midi variables
+    sys.midi_channel = 0;
 	sys.note_status_bit = 0;
 	sys.midi_note_input = 0;
 	sys.midi_note_velocity = 0;
@@ -208,4 +214,11 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim){
 
 	}
 
+    if(htim == &htim7){
+
+        if(sys.red_led_state == 1);
+
+    }
+
+    return;
 }

@@ -208,7 +208,7 @@ int VCA_Command_Handler(int address, int data) {
 
             if (error_check == 0) {
                 SynthParameters.vca_bypass = data;
-                VCA_Mod_Source_Decode(SynthParameters.vca_bypass);
+                VCA_Bypass_Decode(SynthParameters.vca_bypass);
                 VCA_Bypass_Switch_Control();
             }
 

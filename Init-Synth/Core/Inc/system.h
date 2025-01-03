@@ -109,7 +109,13 @@ typedef struct {
 	int usb_data_present;
 	int midi_data_present;
 
+	// step sequencer variables
+	uint8_t seq_note_buffer[16];
+	uint8_t seq_vel_buffer[16];
+	uint8_t tempo;
+
 	// midi variables
+	int midi_channel;
 	int note_status_bit;
 	int midi_note_input;
 	int midi_note_velocity;

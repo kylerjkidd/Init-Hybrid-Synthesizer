@@ -993,7 +993,7 @@ int Oscillator_1_Command_Handler(int address, int data) {
             return error_check;
         case '2': // oscillator detune
 
-            error_check = Command_Error_Check(MAX_RANGE_CHECK, data, 255);
+            error_check = Command_Error_Check(MAX_RANGE_CHECK, data, 200);
 
             if (error_check == 0) {
                 SynthParameters.detune_osc1 = data;
@@ -1104,7 +1104,7 @@ int Oscillator_2_Command_Handler(int address, int data) {
             return error_check;
         case '2': // oscillator detune
 
-            error_check = Command_Error_Check(MAX_RANGE_CHECK, data, 255);
+            error_check = Command_Error_Check(MAX_RANGE_CHECK, data, 200);
 
             if (error_check == 0) {
                 SynthParameters.detune_osc2 = data;

@@ -36,6 +36,8 @@
 #include "synth.h"
 #include "system.h"
 
+Oscillator osc;
+
 float Calculate_Frequency(float note_number) {
     return A4_FREQ * powf(2.0, (note_number - 69.0) / 12.0); // MIDI note number for A4 is 69
 }
@@ -136,20 +138,24 @@ int Waveform_Synthesis_Handler(int midi_note, int velocity) {
     int offset1 = (SynthParameters.note_offset1 - 12);
     int offset2 = (SynthParameters.note_offset2 - 12);
 
-    float duty1 = ((float) SynthParameters.duty_cycle1 + 1) / 100;
-    float duty2 = ((float) SynthParameters.duty_cycle2 + 1) / 100;
-
     float detune1 = ((float) SynthParameters.detune_osc1 - 100) / 100;
     float detune2 = ((float) SynthParameters.detune_osc2 - 100) / 100;
 
-    float mod_index1 = Calculate_Modulation_Index(SynthParameters.fm_mod_index1);
-    float mod_index2 = Calculate_Modulation_Index(SynthParameters.fm_mod_index2);
+    // duty cycle
+    osc.duty1 = ((float) SynthParameters.duty_cycle1 + 1) / 100;
+    osc.duty2 = ((float) SynthParameters.duty_cycle2 + 1) / 100;
 
-    float mod_ratio1 = Calculate_Modulation_Ratio(SynthParameters.fm_harmonic1);
-    float mod_ratio2 = Calculate_Modulation_Ratio(SynthParameters.fm_harmonic2);
+    // modulation index
+    osc.mod_index1 = Calculate_Modulation_Index(SynthParameters.fm_mod_index1);
+    osc.mod_index2 = Calculate_Modulation_Index(SynthParameters.fm_mod_index2);
 
-    float freq1 = Calculate_Frequency(midi_note + offset1 + detune1);
-    float freq2 = Calculate_Frequency(midi_note + offset2 + detune2);
+    // modulation ratio
+    osc.mod_ratio1 = Calculate_Modulation_Ratio(SynthParameters.fm_harmonic1);
+    osc.mod_ratio2 = Calculate_Modulation_Ratio(SynthParameters.fm_harmonic2);
+
+    // oscillator frequency
+    osc.freq1 = Calculate_Frequency(midi_note + offset1 + detune1);
+    osc.freq2 = Calculate_Frequency(midi_note + offset2 + detune2);
 
     // even indices (signal[i]) represent the left channel of the DAC (Oscillator 1)
     // odd indices  (signal[i+1]) represent the right channel of the DAC (Oscillator 2)
@@ -168,26 +174,28 @@ int Waveform_Synthesis_Handler(int midi_note, int velocity) {
 
                if(SynthParameters.fm1_enable){ // if FM is enabled, sine output will be modulated
 
-                    signal[i] = Synthesize_Sine_Wave_FM(t, freq1, mod_index1, mod_ratio1);
+                    signal[i] = Synthesize_Sine_Wave_FM(t, osc.freq1, osc.mod_index1, osc.mod_ratio1);
                }
-               else signal[i] = Synthesize_Sine_Wave(t, freq1);
+               else signal[i] = Synthesize_Sine_Wave(t, osc.freq1);
 
                break;
            case 2:
-               signal[i] = Synthesize_Pulse_Wave(t, freq1, duty1);
+               signal[i] = Synthesize_Pulse_Wave(t, osc.freq1, osc.duty1);
                break;
            case 3:
-               signal[i] = Synthesize_Triangle_Wave(t, freq1);
+               signal[i] = Synthesize_Triangle_Wave(t, osc.freq1);
                break;
            case 4:
-               signal[i] = Synthesize_Sawtooth_Wave(t, freq1);
+               signal[i] = Synthesize_Sawtooth_Wave(t, osc.freq1);
                //signal[i] = Synthesize_Sawtooth_Wave(t, 440);
                break;
            default:
                return 1;
         }
 
-        //signal[i] = signal[i]*(velocity/127); // adjust intensity per velocity
+        if(sys.velocity_enable) {
+            signal[i] = signal[i]*(velocity/127); // adjust intensity per velocity
+        }
 
         // oscillator 2 handler
         switch (SynthParameters.oscillator2) {
@@ -198,26 +206,28 @@ int Waveform_Synthesis_Handler(int midi_note, int velocity) {
 
                if(SynthParameters.fm2_enable){ // if FM is enabled, sine output will be modulated
 
-                    signal[i+1] = Synthesize_Sine_Wave_FM(t, freq2, mod_index2, mod_ratio2);
+                    signal[i+1] = Synthesize_Sine_Wave_FM(t, osc.freq2, osc.mod_index2, osc.mod_ratio2);
                }
-               else signal[i+1] = Synthesize_Sine_Wave(t, freq2);
+               else signal[i+1] = Synthesize_Sine_Wave(t, osc.freq2);
 
                break;
            case 2:
-               signal[i+1] = Synthesize_Pulse_Wave(t, freq2, duty2);
+               signal[i+1] = Synthesize_Pulse_Wave(t, osc.freq2, osc.duty2);
                break;
            case 3:
-               signal[i+1] = Synthesize_Triangle_Wave(t, freq2);
+               signal[i+1] = Synthesize_Triangle_Wave(t, osc.freq2);
                break;
            case 4:
-               signal[i+1] = Synthesize_Sawtooth_Wave(t, freq2);
+               signal[i+1] = Synthesize_Sawtooth_Wave(t, osc.freq2);
                //signal[i+1] = Synthesize_Sawtooth_Wave(t, 440);
                break;
            default:
                return 1;
         }
 
-        //signal[i+1] = signal[i+1]*(velocity/127); // adjust intensity per velocity
+        if(sys.velocity_enable) {
+            signal[i+1] = signal[i+1]*(velocity/127); // adjust intensity per velocity
+        }
 
         i += 2;
     }

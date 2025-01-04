@@ -33,6 +33,31 @@
 #define A4_FREQ 440.0 // Frequency of A4 (in Hz)
 
 // ===========================================================================================================
+// waveform synthesis struct declaration
+
+typedef struct {
+
+    // duty cycle
+    float duty1;
+    float duty2;
+
+    // modulation index
+    float mod_index1;
+    float mod_index2;
+
+    // modulation ratio
+    float mod_ratio1;
+    float mod_ratio2;
+
+    // oscillator frequency
+    float freq1;
+    float freq2;
+
+} Oscillator;
+
+extern Oscillator osc;
+
+// ===========================================================================================================
 // function definitions
 
 float Calculate_Frequency(float note_number);
@@ -44,8 +69,6 @@ int16_t Synthesize_Sine_Wave(float t, float freq);
 int16_t Synthesize_Pulse_Wave(float t, float freq, float duty_cycle);
 int16_t Synthesize_Triangle_Wave(float t, float freq);
 int16_t Synthesize_Sawtooth_Wave(float t, float freq);
-
-void Reset_Phases();
 
 int Waveform_Synthesis_Handler(int midi_note, int velocity);
 

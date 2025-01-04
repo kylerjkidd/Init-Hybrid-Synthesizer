@@ -32,6 +32,14 @@
 #define NUM_NOTES 88 // Number of keys on a piano
 #define A4_FREQ 440.0 // Frequency of A4 (in Hz)
 
+//#define BUFFER_SIZE (sample_rate * 2) // Double buffer for stereo
+//#define SAMPLES_PER_BUFFER (sample_rate / 2) // 8000 samples per half buffer
+#define SAMPLES_PER_BUFFER 8000 // 8000 samples per half buffer
+#define BUFFER_SIZE (SAMPLES_PER_BUFFER * 4) // Total buffer size for stereo (32000)
+extern int16_t audio_buffer[BUFFER_SIZE];
+extern volatile uint8_t buffer_half;
+extern volatile uint32_t sample_counter; // Track total samples for continuous time
+
 // ===========================================================================================================
 // waveform synthesis struct declaration
 

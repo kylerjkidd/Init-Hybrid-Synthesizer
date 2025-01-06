@@ -27,7 +27,7 @@
 #define SRC_SYNTH_H_
 
 // ===========================================================================================================
-// default values for SynthParameters
+// default values for synth
 
 // system settings
 #define VCA_MOD_SOURCE_DEFAULT      1
@@ -40,8 +40,8 @@
 #define LFO_WAVEFORM_DEFAULT        1
 
 // waveform synthesis settings
-#define OSCILLATOR1_DEFAULT         4
-#define OSCILLATOR2_DEFAULT         4
+#define OSCILLATOR1_DEFAULT         1
+#define OSCILLATOR2_DEFAULT         1
 #define NOTE_OFFSET1_DEFAULT        12
 #define NOTE_OFFSET2_DEFAULT        12
 #define DETUNE_OSC1_DEFAULT         100
@@ -281,7 +281,7 @@ typedef struct {
 } Synth;
 #pragma pack(pop)
 
-extern Synth SynthParameters;
+extern Synth synth;
 
 // ===========================================================================================================
 // function definitions

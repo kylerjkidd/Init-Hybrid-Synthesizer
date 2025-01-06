@@ -39,7 +39,7 @@ int Synth_Settings_Readback() {
 	uint8_t return_data[48];
 
 	// copy synth parameters into buffer
-    memcpy(return_data, &SynthParameters, sizeof(Synth));
+    memcpy(return_data, &synth, sizeof(Synth));
 
     // copy remaining system settings
     return_data[44] = sys.serial_cmd_echo;
@@ -180,7 +180,7 @@ int Preset_Write(int preset_slot) {
     uint8_t checksum;
 
 	// copy synth parameters into buffer
-    memcpy(preset_buf, &SynthParameters, sizeof(Synth));
+    memcpy(preset_buf, &synth, sizeof(Synth));
 
     // copy remaining system settings
     preset_buf[44] = sys.serial_cmd_echo;
@@ -238,7 +238,7 @@ int Preset_Read(int preset_slot) {
     }
 
     // copy buffer data into synth parameters and system structures
-    memcpy(&SynthParameters, preset_buf, sizeof(Synth));
+    memcpy(&synth, preset_buf, sizeof(Synth));
     sys.serial_cmd_echo = preset_buf[44];
     sys.midi_tx_pol = preset_buf[45];
     sys.midi_tx_en = preset_buf[46];

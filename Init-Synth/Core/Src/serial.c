@@ -176,7 +176,7 @@ int VCA_Command_Handler(int address, int data) {
             error_check = Command_Error_Check(MAX_RANGE_CHECK, data, 255);
 
             if (error_check == 0) {
-                SynthParameters.vca_offset = data;
+                synth.vca_offset = data;
                 VCA_Digital_Pot_Control();
             }
 
@@ -186,7 +186,7 @@ int VCA_Command_Handler(int address, int data) {
             error_check = Command_Error_Check(MAX_RANGE_CHECK, data, 255);
 
             if (error_check == 0) {
-                SynthParameters.vca_cv_intensity = data;
+                synth.vca_cv_intensity = data;
                 VCA_Digital_Pot_Control();
             }
 
@@ -196,8 +196,8 @@ int VCA_Command_Handler(int address, int data) {
             error_check = Command_Error_Check(OPTION_BOX_CHECK, data, 3);
 
             if (error_check == 0) {
-                SynthParameters.vca_mod_source = data;
-                VCA_Mod_Source_Decode(SynthParameters.vca_mod_source);
+                synth.vca_mod_source = data;
+                VCA_Mod_Source_Decode(synth.vca_mod_source);
                 VCA_Mod_Source_Control();
             }
 
@@ -207,8 +207,8 @@ int VCA_Command_Handler(int address, int data) {
             error_check = Command_Error_Check(MAX_RANGE_CHECK, data, 1);
 
             if (error_check == 0) {
-                SynthParameters.vca_bypass = data;
-                VCA_Bypass_Decode(SynthParameters.vca_bypass);
+                synth.vca_bypass = data;
+                VCA_Bypass_Decode(synth.vca_bypass);
                 VCA_Bypass_Switch_Control();
             }
 
@@ -236,15 +236,15 @@ void VCA_Mod_Source_Decode(int data) {
 
     switch (data) {
         case 1: // VCA modulation disabled
-            SynthParameters.vca_cv_en = 0;
+            synth.vca_cv_en = 0;
             break;
         case 2: // VCA modulation set to LFO
-            SynthParameters.vca_cv_en = 1;
-            SynthParameters.vca_cv_sel = 1;
+            synth.vca_cv_en = 1;
+            synth.vca_cv_sel = 1;
             break;
         case 3: // VCA modulation set to envelope
-            SynthParameters.vca_cv_en = 1;
-            SynthParameters.vca_cv_sel = 0;
+            synth.vca_cv_en = 1;
+            synth.vca_cv_sel = 0;
             break;
         default:
             // do nothing on invalid command
@@ -257,11 +257,11 @@ void VCA_Mod_Source_Decode(int data) {
 void VCA_Bypass_Decode(int data) {
 
     if (data == 0) { // signal passes through VCA
-        SynthParameters.vca_output_en = 1;
-        SynthParameters.vca_output_sel = 0;
+        synth.vca_output_en = 1;
+        synth.vca_output_sel = 0;
     } else if (data == 1) { // signal bypasses VCA
-        SynthParameters.vca_output_en = 1;
-        SynthParameters.vca_output_sel = 1;
+        synth.vca_output_en = 1;
+        synth.vca_output_sel = 1;
     }
 
     return;
@@ -273,16 +273,16 @@ void VCA_Value_Query(int data) {
 
     switch (data) {
         case '1': // VCA modulation offset
-            return_data[2] = SynthParameters.vca_offset;
+            return_data[2] = synth.vca_offset;
             break;
         case '2': // VCA modulation intensity
-            return_data[2] = SynthParameters.vca_cv_intensity;
+            return_data[2] = synth.vca_cv_intensity;
             break;
         case '3': // VCA modulation control
-            return_data[2] = SynthParameters.vca_mod_source;
+            return_data[2] = synth.vca_mod_source;
             break;
         case '4': // VCA signal bypass control
-            return_data[2] = SynthParameters.vca_bypass;
+            return_data[2] = synth.vca_bypass;
             break;
         default:  // do nothing on invalid command
 
@@ -311,7 +311,7 @@ int Envelope_Command_Handler(int address, int data) {
             error_check = Command_Error_Check(MAX_RANGE_CHECK, data, 255);
 
             if (error_check == 0) {
-                SynthParameters.env_attack_rate = data;
+                synth.env_attack_rate = data;
                 Envelope_Digital_Pot_Control();
             }
 
@@ -321,7 +321,7 @@ int Envelope_Command_Handler(int address, int data) {
             error_check = Command_Error_Check(MAX_RANGE_CHECK, data, 255);
 
             if (error_check == 0) {
-                SynthParameters.env_decay_rate = data;
+                synth.env_decay_rate = data;
                 Envelope_Digital_Pot_Control();
             }
 
@@ -331,7 +331,7 @@ int Envelope_Command_Handler(int address, int data) {
             error_check = Command_Error_Check(MAX_RANGE_CHECK, data, 255);
 
             if (error_check == 0) {
-                SynthParameters.env_release_rate = data;
+                synth.env_release_rate = data;
                 Envelope_Digital_Pot_Control();
             }
 
@@ -341,8 +341,8 @@ int Envelope_Command_Handler(int address, int data) {
             error_check = Command_Error_Check(MAX_RANGE_CHECK, data, 1);
 
             if (error_check == 0) {
-                SynthParameters.env_invert_mode = data;
-                Envelope_Output_Polarity_Decode(SynthParameters.env_invert_mode);
+                synth.env_invert_mode = data;
+                Envelope_Output_Polarity_Decode(synth.env_invert_mode);
                 Envelope_Mode_Control();
             }
 
@@ -352,8 +352,8 @@ int Envelope_Command_Handler(int address, int data) {
             error_check = Command_Error_Check(MAX_RANGE_CHECK, data, 1);
 
             if (error_check == 0) {
-                SynthParameters.env_loop_mode = data;
-                Envelope_Loop_Mode_Decode(SynthParameters.env_loop_mode);
+                synth.env_loop_mode = data;
+                Envelope_Loop_Mode_Decode(synth.env_loop_mode);
                 Envelope_Mode_Control();
             }
 
@@ -380,11 +380,11 @@ int Envelope_Command_Handler(int address, int data) {
 void Envelope_Output_Polarity_Decode(int data) {
 
     if (data == 0) { // non-inverted envelope output
-        SynthParameters.env_en = 1;
-        SynthParameters.env_invert = 1;
+        synth.env_en = 1;
+        synth.env_invert = 1;
     } else if (data == 1) { // inverted envelope output
-        SynthParameters.env_en = 1;
-        SynthParameters.env_invert = 0;
+        synth.env_en = 1;
+        synth.env_invert = 0;
     }
 
     return;
@@ -393,11 +393,11 @@ void Envelope_Output_Polarity_Decode(int data) {
 void Envelope_Loop_Mode_Decode(int data) {
 
     if (data == 0) { // disable loop mode
-        SynthParameters.env_en = 1;
-        SynthParameters.env_loop = 0;
+        synth.env_en = 1;
+        synth.env_loop = 0;
     } else if (data == 1) { // enable loop mode
-        SynthParameters.env_en = 1;
-        SynthParameters.env_loop = 1;
+        synth.env_en = 1;
+        synth.env_loop = 1;
     }
 
     return;
@@ -409,19 +409,19 @@ void Envelope_Value_Query(int data) {
 
     switch (data) {
         case '1': // envelope attack rate
-            return_data[2] = SynthParameters.env_attack_rate;
+            return_data[2] = synth.env_attack_rate;
             break;
         case '2': // envelope sustain level/decay rate
-            return_data[2] = SynthParameters.env_decay_rate;
+            return_data[2] = synth.env_decay_rate;
             break;
         case '3': // envelope release rate
-            return_data[2] = SynthParameters.env_release_rate;
+            return_data[2] = synth.env_release_rate;
             break;
         case '4': // envelope output polarity
-            return_data[2] = SynthParameters.env_invert_mode;
+            return_data[2] = synth.env_invert_mode;
             break;
         case '5': // envelope loop mode control
-            return_data[2] = SynthParameters.env_loop_mode;
+            return_data[2] = synth.env_loop_mode;
             break;
         default:  // do nothing on invalid command
 
@@ -450,7 +450,7 @@ int Filter_Command_Handler(int address, int data) {
             error_check = Command_Error_Check(MAX_RANGE_CHECK, data, 255);
 
             if (error_check == 0) {
-                SynthParameters.vcf_cutoff = data;
+                synth.vcf_cutoff = data;
                 Filter_Digital_Pot_Control();
             }
 
@@ -460,7 +460,7 @@ int Filter_Command_Handler(int address, int data) {
             error_check = Command_Error_Check(MAX_RANGE_CHECK, data, 255);
 
             if (error_check == 0) {
-                SynthParameters.vcf_resonance = data;
+                synth.vcf_resonance = data;
                 Filter_Digital_Pot_Control();
             }
 
@@ -470,7 +470,7 @@ int Filter_Command_Handler(int address, int data) {
             error_check = Command_Error_Check(MAX_RANGE_CHECK, data, 255);
 
             if (error_check == 0) {
-                SynthParameters.vcf_cv_intensity = data;
+                synth.vcf_cv_intensity = data;
                 Filter_Digital_Pot_Control();
             }
 
@@ -480,8 +480,8 @@ int Filter_Command_Handler(int address, int data) {
             error_check = Command_Error_Check(OPTION_BOX_CHECK, data, 3);
 
             if (error_check == 0) {
-                SynthParameters.vcf_mod_source = data;
-                Filter_Mod_Source_Decode(SynthParameters.vcf_mod_source);
+                synth.vcf_mod_source = data;
+                Filter_Mod_Source_Decode(synth.vcf_mod_source);
                 Filter_Mod_Source_Control();
             }
 
@@ -509,15 +509,15 @@ void Filter_Mod_Source_Decode(int data) {
 
     switch (data) {
         case 1: // filter modulation disabled
-            SynthParameters.vcf_cv_en = 0;
+            synth.vcf_cv_en = 0;
             break;
         case 2: // filter modulation set to LFO
-            SynthParameters.vcf_cv_en = 1;
-            SynthParameters.vcf_cv_sel = 1;
+            synth.vcf_cv_en = 1;
+            synth.vcf_cv_sel = 1;
             break;
         case 3: // filter modulation set to envelope
-            SynthParameters.vcf_cv_en = 1;
-            SynthParameters.vcf_cv_sel = 0;
+            synth.vcf_cv_en = 1;
+            synth.vcf_cv_sel = 0;
             break;
         default:
             // do nothing on invalid command
@@ -534,16 +534,16 @@ void Filter_Value_Query(int data) {
 
     switch (data) {
         case '1': // filter cutoff
-            return_data[2] = SynthParameters.vcf_cutoff;
+            return_data[2] = synth.vcf_cutoff;
             break;
         case '2': // filter resonance intensity
-            return_data[2] = SynthParameters.vcf_resonance;
+            return_data[2] = synth.vcf_resonance;
             break;
         case '3': // filter modulation intensity
-            return_data[2] = SynthParameters.vcf_cv_intensity;
+            return_data[2] = synth.vcf_cv_intensity;
             break;
         case '4': // filter modulation control
-            return_data[2] = SynthParameters.vcf_mod_source;
+            return_data[2] = synth.vcf_mod_source;
             break;
         default:  // do nothing on invalid command
 
@@ -572,7 +572,7 @@ int Mixer_Command_Handler(int address, int data) {
             error_check = Command_Error_Check(MAX_RANGE_CHECK, data, 255);
 
             if (error_check == 0) {
-                SynthParameters.dac_mixer_level = data;
+                synth.dac_mixer_level = data;
                 Mixer_Digital_Pot_Control();
             }
 
@@ -582,7 +582,7 @@ int Mixer_Command_Handler(int address, int data) {
             error_check = Command_Error_Check(MAX_RANGE_CHECK, data, 255);
 
             if (error_check == 0) {
-                SynthParameters.filter_out_level = data;
+                synth.filter_out_level = data;
                 Mixer_Digital_Pot_Control();
             }
 
@@ -621,10 +621,10 @@ void Mixer_Value_Query(int data) {
 
     switch (data) {
         case '1': // DAC output level
-            return_data[2] = SynthParameters.dac_mixer_level;
+            return_data[2] = synth.dac_mixer_level;
             break;
         case '2': // filter output level
-            return_data[2] = SynthParameters.filter_out_level;
+            return_data[2] = synth.filter_out_level;
             break;
         case '3': // enable/disable MIDI velocity
             return_data[2] = sys.velocity_enable;
@@ -656,7 +656,7 @@ int LFO_Command_Handler(int address, int data) {
             error_check = Command_Error_Check(MAX_RANGE_CHECK, data, 255);
 
             if (error_check == 0) {
-                SynthParameters.lfo_frequency = data;
+                synth.lfo_frequency = data;
                 LFO_Digital_Pot_Control();
             }
 
@@ -666,8 +666,8 @@ int LFO_Command_Handler(int address, int data) {
             error_check = Command_Error_Check(OPTION_BOX_CHECK, data, 3);
 
             if (error_check == 0) {
-                SynthParameters.lfo_waveform = data;
-                LFO_Waveform_Decode(SynthParameters.lfo_waveform);
+                synth.lfo_waveform = data;
+                LFO_Waveform_Decode(synth.lfo_waveform);
                 LFO_Output_Control();
             }
 
@@ -695,15 +695,15 @@ void LFO_Waveform_Decode(int data) {
 
     switch (data) {
         case 1: // LFO output disabled
-            SynthParameters.lfo_output_en = 0;
+            synth.lfo_output_en = 0;
             break;
         case 2: // LFO output set to square wave
-            SynthParameters.lfo_output_en = 1;
-            SynthParameters.lfo_output_waveform = 1;
+            synth.lfo_output_en = 1;
+            synth.lfo_output_waveform = 1;
             break;
         case 3: // LFO output set to triangle wave
-            SynthParameters.lfo_output_en = 1;
-            SynthParameters.lfo_output_waveform = 0;
+            synth.lfo_output_en = 1;
+            synth.lfo_output_waveform = 0;
             break;
         default:
             // do nothing on invalid command
@@ -720,10 +720,10 @@ void LFO_Value_Query(int data) {
 
     switch (data) {
         case '1': // LFO frequency/rate
-            return_data[2] = SynthParameters.lfo_frequency;
+            return_data[2] = synth.lfo_frequency;
             break;
         case '2': // LFO output waveform
-            return_data[2] = SynthParameters.lfo_waveform;
+            return_data[2] = synth.lfo_waveform;
             break;
         default:  // do nothing on invalid command
 
@@ -987,7 +987,7 @@ int Oscillator_1_Command_Handler(int address, int data) {
             error_check = Command_Error_Check(MAX_RANGE_CHECK, data, 24);
 
             if (error_check == 0) {
-                SynthParameters.note_offset1 = data;
+                synth.note_offset1 = data;
             }
 
             return error_check;
@@ -996,7 +996,7 @@ int Oscillator_1_Command_Handler(int address, int data) {
             error_check = Command_Error_Check(MAX_RANGE_CHECK, data, 200);
 
             if (error_check == 0) {
-                SynthParameters.detune_osc1 = data;
+                synth.detune_osc1 = data;
             }
 
             return error_check;
@@ -1005,9 +1005,9 @@ int Oscillator_1_Command_Handler(int address, int data) {
             error_check = Command_Error_Check(MAX_RANGE_CHECK, data, 4);
 
             if (error_check == 0) {
-                SynthParameters.oscillator1 = data;
+                synth.oscillator1 = data;
 
-                int mute = SynthParameters.oscillator1 ? 0 : 1;
+                int mute = synth.oscillator1 ? 0 : 1;
 
                 DAC_Channel_Mute(0, mute);
             }
@@ -1018,8 +1018,8 @@ int Oscillator_1_Command_Handler(int address, int data) {
             error_check = Command_Error_Check(MAX_RANGE_CHECK, data, 63);
 
             if (error_check == 0) {
-                SynthParameters.volume_osc1 = data;
-                DAC_Channel_Level(0, SynthParameters.volume_osc1);
+                synth.volume_osc1 = data;
+                DAC_Channel_Level(0, synth.volume_osc1);
             }
 
             return error_check;
@@ -1028,7 +1028,7 @@ int Oscillator_1_Command_Handler(int address, int data) {
             error_check = Command_Error_Check(MAX_RANGE_CHECK, data, 99);
 
             if (error_check == 0) {
-                SynthParameters.duty_cycle1 = data;
+                synth.duty_cycle1 = data;
             }
 
             return error_check;
@@ -1057,19 +1057,19 @@ void Oscillator_1_Value_Query(int data) {
 
     switch (data) {
         case '1': // oscillator semitone offset
-            return_data[2] = SynthParameters.note_offset1;
+            return_data[2] = synth.note_offset1;
             break;
         case '2': // oscillator detune
-            return_data[2] = SynthParameters.detune_osc1;
+            return_data[2] = synth.detune_osc1;
             break;
         case '3': // oscillator waveform selection
-            return_data[2] = SynthParameters.oscillator1;
+            return_data[2] = synth.oscillator1;
             break;
         case '4': // volume setting
-            return_data[2] = SynthParameters.volume_osc1;
+            return_data[2] = synth.volume_osc1;
             break;
         case '5': // duty cycle for PWM waveform
-            return_data[2] = SynthParameters.duty_cycle1;
+            return_data[2] = synth.duty_cycle1;
             break;
         default:  // do nothing on invalid command
 
@@ -1098,7 +1098,7 @@ int Oscillator_2_Command_Handler(int address, int data) {
             error_check = Command_Error_Check(MAX_RANGE_CHECK, data, 24);
 
             if (error_check == 0) {
-                SynthParameters.note_offset2 = data;
+                synth.note_offset2 = data;
             }
 
             return error_check;
@@ -1107,7 +1107,7 @@ int Oscillator_2_Command_Handler(int address, int data) {
             error_check = Command_Error_Check(MAX_RANGE_CHECK, data, 200);
 
             if (error_check == 0) {
-                SynthParameters.detune_osc2 = data;
+                synth.detune_osc2 = data;
             }
 
             return error_check;
@@ -1116,9 +1116,9 @@ int Oscillator_2_Command_Handler(int address, int data) {
             error_check = Command_Error_Check(MAX_RANGE_CHECK, data, 4);
 
             if (error_check == 0) {
-                SynthParameters.oscillator2 = data;
+                synth.oscillator2 = data;
 
-                int mute = SynthParameters.oscillator2 ? 0 : 1;
+                int mute = synth.oscillator2 ? 0 : 1;
 
                 DAC_Channel_Mute(1, mute);
             }
@@ -1129,8 +1129,8 @@ int Oscillator_2_Command_Handler(int address, int data) {
             error_check = Command_Error_Check(MAX_RANGE_CHECK, data, 63);
 
             if (error_check == 0) {
-                SynthParameters.volume_osc2 = data;
-                DAC_Channel_Level(1, SynthParameters.volume_osc2);
+                synth.volume_osc2 = data;
+                DAC_Channel_Level(1, synth.volume_osc2);
             }
 
             return error_check;
@@ -1139,7 +1139,7 @@ int Oscillator_2_Command_Handler(int address, int data) {
             error_check = Command_Error_Check(MAX_RANGE_CHECK, data, 99);
 
             if (error_check == 0) {
-                SynthParameters.duty_cycle2 = data;
+                synth.duty_cycle2 = data;
             }
 
             return error_check;
@@ -1168,19 +1168,19 @@ void Oscillator_2_Value_Query(int data) {
 
     switch (data){
         case '1': // oscillator semitone offset
-            return_data[2] = SynthParameters.note_offset2;
+            return_data[2] = synth.note_offset2;
             break;
         case '2': // oscillator detune
-            return_data[2] = SynthParameters.detune_osc2;
+            return_data[2] = synth.detune_osc2;
             break;
         case '3': // oscillator waveform selection
-            return_data[2] = SynthParameters.oscillator2;
+            return_data[2] = synth.oscillator2;
             break;
         case '4': // volume setting
-            return_data[2] = SynthParameters.volume_osc2;
+            return_data[2] = synth.volume_osc2;
             break;
         case '5': // duty cycle for PWM waveform
-            return_data[2] = SynthParameters.duty_cycle2;
+            return_data[2] = synth.duty_cycle2;
             break;
         default:  // do nothing on invalid command
 
@@ -1209,7 +1209,7 @@ int Frequency_Modulation_Command_Handler(int address, int data) {
             error_check = Command_Error_Check(MAX_RANGE_CHECK, data, 1);
 
             if (error_check == 0) {
-                SynthParameters.fm1_enable = data;
+                synth.fm1_enable = data;
             }
 
             return error_check;
@@ -1218,7 +1218,7 @@ int Frequency_Modulation_Command_Handler(int address, int data) {
             error_check = Command_Error_Check(MAX_RANGE_CHECK, data, 42);
 
             if (error_check == 0) {
-                SynthParameters.fm_mod_index1 = data;
+                synth.fm_mod_index1 = data;
             }
 
             return error_check;
@@ -1227,7 +1227,7 @@ int Frequency_Modulation_Command_Handler(int address, int data) {
             error_check = Command_Error_Check(MAX_RANGE_CHECK, data, 30);
 
             if (error_check == 0) {
-                SynthParameters.fm_harmonic1 = data;
+                synth.fm_harmonic1 = data;
             }
 
             return error_check;
@@ -1236,7 +1236,7 @@ int Frequency_Modulation_Command_Handler(int address, int data) {
             error_check = Command_Error_Check(MAX_RANGE_CHECK, data, 1);
 
             if (error_check == 0) {
-                SynthParameters.fm2_enable = data;
+                synth.fm2_enable = data;
             }
 
             return error_check;
@@ -1245,7 +1245,7 @@ int Frequency_Modulation_Command_Handler(int address, int data) {
             error_check = Command_Error_Check(MAX_RANGE_CHECK, data, 42);
 
             if (error_check == 0) {
-                SynthParameters.fm_mod_index2 = data;
+                synth.fm_mod_index2 = data;
             }
 
             return error_check;
@@ -1254,7 +1254,7 @@ int Frequency_Modulation_Command_Handler(int address, int data) {
             error_check = Command_Error_Check(MAX_RANGE_CHECK, data, 30);
 
             if (error_check == 0) {
-                SynthParameters.fm_harmonic2 = data;
+                synth.fm_harmonic2 = data;
             }
 
             return error_check;
@@ -1284,22 +1284,22 @@ void Frequency_Modulation_Value_Query(int data) {
 
     switch (data){
         case '1': // oscillator 1 FM enable
-            return_data[2] = SynthParameters.fm1_enable;
+            return_data[2] = synth.fm1_enable;
             break;
         case '2': // oscillator 1 FM modulation index
-            return_data[2] = SynthParameters.fm_mod_index1;
+            return_data[2] = synth.fm_mod_index1;
             break;
         case '3': // oscillator 1 FM harmonic ratio
-            return_data[2] = SynthParameters.fm_harmonic1;
+            return_data[2] = synth.fm_harmonic1;
             break;
         case '4': // oscillator 2 FM enable
-            return_data[2] = SynthParameters.fm2_enable;
+            return_data[2] = synth.fm2_enable;
             break;
         case '5': // oscillator 2 FM modulation index
-            return_data[2] = SynthParameters.fm_mod_index2;
+            return_data[2] = synth.fm_mod_index2;
             break;
         case '6': // oscillator 2 FM harmonic ratio
-            return_data[2] = SynthParameters.fm_harmonic2;
+            return_data[2] = synth.fm_harmonic2;
             break;
         default:  // do nothing on invalid command
 

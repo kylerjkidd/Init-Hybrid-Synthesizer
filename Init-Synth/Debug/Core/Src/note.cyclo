@@ -7,8 +7,3 @@
 ../Core/Src/note.c:108:9:Synthesize_Triangle_Wave	3
 ../Core/Src/note.c:124:9:Synthesize_Sawtooth_Wave	1
 ../Core/Src/note.c:132:5:Waveform_Synthesis_Handler	20
-../Core/Src/note.c:264:6:Generate_Waveform	16
-../Core/Src/note.c:353:6:Start_Audio_DMA	1
-../Core/Src/note.c:365:6:Stop_Audio_DMA	3
-../Core/Src/note.c:385:6:HAL_I2S_TxHalfCpltCallback	4
-../Core/Src/note.c:415:6:HAL_I2S_TxCpltCallback	4

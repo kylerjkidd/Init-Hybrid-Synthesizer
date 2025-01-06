@@ -132,26 +132,26 @@ int16_t Synthesize_Sawtooth_Wave(float t, float freq) {
 int Waveform_Synthesis_Handler(int midi_note, int velocity) {
 
     HAL_StatusTypeDef res;
-    int16_t signal[sample_rate];
-    const int nsamples = sample_rate;
+    int16_t signal[SAMPLE_RATE];
+    const int nsamples = SAMPLE_RATE;
 
-    int offset1 = (SynthParameters.note_offset1 - 12);
-    int offset2 = (SynthParameters.note_offset2 - 12);
+    int offset1 = (synth.note_offset1 - 12);
+    int offset2 = (synth.note_offset2 - 12);
 
-    float detune1 = ((float) SynthParameters.detune_osc1 - 100) / 100;
-    float detune2 = ((float) SynthParameters.detune_osc2 - 100) / 100;
+    float detune1 = ((float) synth.detune_osc1 - 100) / 100;
+    float detune2 = ((float) synth.detune_osc2 - 100) / 100;
 
     // duty cycle
-    osc.duty1 = ((float) SynthParameters.duty_cycle1 + 1) / 100;
-    osc.duty2 = ((float) SynthParameters.duty_cycle2 + 1) / 100;
+    osc.duty1 = ((float) synth.duty_cycle1 + 1) / 100;
+    osc.duty2 = ((float) synth.duty_cycle2 + 1) / 100;
 
     // modulation index
-    osc.mod_index1 = Calculate_Modulation_Index(SynthParameters.fm_mod_index1);
-    osc.mod_index2 = Calculate_Modulation_Index(SynthParameters.fm_mod_index2);
+    osc.mod_index1 = Calculate_Modulation_Index(synth.fm_mod_index1);
+    osc.mod_index2 = Calculate_Modulation_Index(synth.fm_mod_index2);
 
     // modulation ratio
-    osc.mod_ratio1 = Calculate_Modulation_Ratio(SynthParameters.fm_harmonic1);
-    osc.mod_ratio2 = Calculate_Modulation_Ratio(SynthParameters.fm_harmonic2);
+    osc.mod_ratio1 = Calculate_Modulation_Ratio(synth.fm_harmonic1);
+    osc.mod_ratio2 = Calculate_Modulation_Ratio(synth.fm_harmonic2);
 
     // oscillator frequency
     osc.freq1 = Calculate_Frequency(midi_note + offset1 + detune1);
@@ -166,13 +166,13 @@ int Waveform_Synthesis_Handler(int midi_note, int velocity) {
         float t = ((float) i / 2.0) / ((float) nsamples);
 
         // oscillator 1 handler
-        switch (SynthParameters.oscillator1) {
+        switch (synth.oscillator1) {
            case 0:
                signal[i] = 0; // oscillator disabled
                break;
            case 1:
 
-               if(SynthParameters.fm1_enable){ // if FM is enabled, sine output will be modulated
+               if(synth.fm1_enable){ // if FM is enabled, sine output will be modulated
 
                     signal[i] = Synthesize_Sine_Wave_FM(t, osc.freq1, osc.mod_index1, osc.mod_ratio1);
                }
@@ -198,13 +198,13 @@ int Waveform_Synthesis_Handler(int midi_note, int velocity) {
         }
 
         // oscillator 2 handler
-        switch (SynthParameters.oscillator2) {
+        switch (synth.oscillator2) {
            case 0:
                signal[i+1] = 0; // oscillator disabled
                break;
            case 1:
 
-               if(SynthParameters.fm2_enable){ // if FM is enabled, sine output will be modulated
+               if(synth.fm2_enable){ // if FM is enabled, sine output will be modulated
 
                     signal[i+1] = Synthesize_Sine_Wave_FM(t, osc.freq2, osc.mod_index2, osc.mod_ratio2);
                }
@@ -254,189 +254,4 @@ int Waveform_Synthesis_Handler(int midi_note, int velocity) {
     }
 
     return 0;
-}
-
-int16_t audio_buffer[BUFFER_SIZE];
-volatile uint8_t buffer_half = 0;
-volatile uint32_t sample_counter = 0;
-volatile uint8_t buffer_underrun = 0;  // Flag to detect if we miss a deadline
-
-void Generate_Waveform(int16_t* buffer, int length, int midi_note, int velocity, uint32_t start_sample) {
-    int offset1 = (SynthParameters.note_offset1 - 12);
-    int offset2 = (SynthParameters.note_offset2 - 12);
-
-    float detune1 = ((float)SynthParameters.detune_osc1 - 100) / 100;
-    float detune2 = ((float)SynthParameters.detune_osc2 - 100) / 100;
-
-    // Update oscillator parameters
-    osc.duty1 = ((float)SynthParameters.duty_cycle1 + 1) / 100;
-    osc.duty2 = ((float)SynthParameters.duty_cycle2 + 1) / 100;
-
-    osc.mod_index1 = Calculate_Modulation_Index(SynthParameters.fm_mod_index1);
-    osc.mod_index2 = Calculate_Modulation_Index(SynthParameters.fm_mod_index2);
-
-    osc.mod_ratio1 = Calculate_Modulation_Ratio(SynthParameters.fm_harmonic1);
-    osc.mod_ratio2 = Calculate_Modulation_Ratio(SynthParameters.fm_harmonic2);
-
-    osc.freq1 = Calculate_Frequency(midi_note + offset1 + detune1);
-    osc.freq2 = Calculate_Frequency(midi_note + offset2 + detune2);
-
-    for(int i = 0; i < length; i += 2) {
-        // Calculate time based on total sample count for continuous waveform
-        //float t = ((float)(start_sample + i/2)) / ((float)sample_rate);
-
-        // Calculate time based on mono sample count
-        float t = ((float)(start_sample + (i >> 1))) / ((float)sample_rate);
-
-        // Oscillator 1 (Left Channel)
-        switch (SynthParameters.oscillator1) {
-            case 0:
-                buffer[i] = 0;
-                break;
-            case 1:
-                if(SynthParameters.fm1_enable) {
-                    buffer[i] = Synthesize_Sine_Wave_FM(t, osc.freq1, osc.mod_index1, osc.mod_ratio1);
-                } else {
-                    buffer[i] = Synthesize_Sine_Wave(t, osc.freq1);
-                }
-                break;
-            case 2:
-                buffer[i] = Synthesize_Pulse_Wave(t, osc.freq1, osc.duty1);
-                break;
-            case 3:
-                buffer[i] = Synthesize_Triangle_Wave(t, osc.freq1);
-                break;
-            case 4:
-                buffer[i] = Synthesize_Sawtooth_Wave(t, osc.freq1);
-                break;
-            default:
-                buffer[i] = 0;
-        }
-
-        // Apply velocity if enabled
-        if(sys.velocity_enable) {
-            buffer[i] = buffer[i] * (velocity / 127.0f);
-        }
-
-        // Oscillator 2 (Right Channel)
-        switch (SynthParameters.oscillator2) {
-            case 0:
-                buffer[i + 1] = 0;
-                break;
-            case 1:
-                if(SynthParameters.fm2_enable) {
-                    buffer[i + 1] = Synthesize_Sine_Wave_FM(t, osc.freq2, osc.mod_index2, osc.mod_ratio2);
-                } else {
-                    buffer[i + 1] = Synthesize_Sine_Wave(t, osc.freq2);
-                }
-                break;
-            case 2:
-                buffer[i + 1] = Synthesize_Pulse_Wave(t, osc.freq2, osc.duty2);
-                break;
-            case 3:
-                buffer[i + 1] = Synthesize_Triangle_Wave(t, osc.freq2);
-                break;
-            case 4:
-                buffer[i + 1] = Synthesize_Sawtooth_Wave(t, osc.freq2);
-                break;
-            default:
-                buffer[i + 1] = 0;
-        }
-
-        // Apply velocity if enabled
-        if(sys.velocity_enable) {
-            buffer[i + 1] = buffer[i + 1] * (velocity / 127.0f);
-        }
-    }
-}
-
-void Start_Audio_DMA(int midi_note, int velocity) {
-    sample_counter = 0;  // Reset sample counter
-    buffer_underrun = 0;
-
-    // Fill the entire buffer initially
-    Generate_Waveform(audio_buffer, BUFFER_SIZE, midi_note, velocity, sample_counter);
-
-    // Start DMA in circular mode
-    HAL_I2S_Transmit_DMA(&hi2s2, (uint16_t*)audio_buffer, BUFFER_SIZE);
-}
-
-// Stop audio output and clear buffer
-void Stop_Audio_DMA(void) {
-    // Stop the DMA transfer
-    HAL_I2S_DMAStop(&hi2s2);
-
-    // Optional: Ramp down the last few samples to prevent popping
-    const int RAMP_LENGTH = 32;  // Number of samples for fade out
-    int16_t *end_pos = &audio_buffer[buffer_half ? BUFFER_SIZE/2 : 0];
-
-    for(int i = 0; i < RAMP_LENGTH * 2; i += 2) {
-        float ramp = 1.0f - ((float)i / (RAMP_LENGTH * 2));
-        end_pos[i] = (int16_t)(end_pos[i] * ramp);
-        end_pos[i + 1] = (int16_t)(end_pos[i + 1] * ramp);
-    }
-
-    // Clear the rest of the buffer
-    memset(audio_buffer, 0, BUFFER_SIZE * sizeof(int16_t));
-    sample_counter = 0;
-}
-
-// DMA Half Transfer Complete Callback
-void HAL_I2S_TxHalfCpltCallback(I2S_HandleTypeDef *hi2s) {
-
-//    if(buffer_half == 0) {
-//        buffer_underrun = 1;  // We missed a deadline
-//        HAL_GPIO_TogglePin(RED_LED_PORT, RED_LED_PIN);
-//        return;
-//    }
-    buffer_half = 0;
-
-    // check for note off command in either MIDI or USB buffer
-    if (sys.midi_data_present == 1) {
-        MIDI_Decode_Handler();
-    }
-
-    if (sys.usb_data_present == 1) {
-        Serial_Command_Handler();
-    }
-
-    if(sys.note_status_bit == 1) {
-        // Refill first half of buffer while DMA processes second half
-        Generate_Waveform(audio_buffer, BUFFER_SIZE/2, sys.midi_note_input, sys.midi_note_velocity, sample_counter);
-        //sample_counter += BUFFER_SIZE/4;  // Increment by number of stereo samples
-        sample_counter += SAMPLES_PER_BUFFER;  // Increment by mono samples
-    } else {
-        // Note is released, stop playback
-        Stop_Audio_DMA();
-    }
-}
-
-// DMA Transfer Complete Callback
-void HAL_I2S_TxCpltCallback(I2S_HandleTypeDef *hi2s) {
-
-//    if(buffer_half == 1) {
-//        buffer_underrun = 1;  // We missed a deadline
-//        HAL_GPIO_TogglePin(RED_LED_PORT, RED_LED_PIN);
-//        return;
-//    }
-    buffer_half = 1;
-
-    // check for note off command in either MIDI or USB buffer
-    if (sys.midi_data_present == 1) {
-        MIDI_Decode_Handler();
-    }
-
-    if (sys.usb_data_present == 1) {
-        Serial_Command_Handler();
-    }
-
-    if(sys.note_status_bit == 1) {
-        // Refill second half of buffer while DMA processes first half
-        Generate_Waveform(&audio_buffer[BUFFER_SIZE/2], BUFFER_SIZE/2, sys.midi_note_input, sys.midi_note_velocity, sample_counter);
-        //sample_counter += BUFFER_SIZE/4;  // Increment by number of stereo samples
-        sample_counter += SAMPLES_PER_BUFFER;  // Increment by mono samples
-    } else {
-        // Note is released, stop playback
-        Stop_Audio_DMA();
-    }
 }

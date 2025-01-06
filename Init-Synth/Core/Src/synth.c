@@ -31,7 +31,7 @@
 
 extern System sys;
 
-Synth SynthParameters;
+Synth synth;
 
 void Digital_Pot_Wiper_Set(int pot_address, int wiper_code, int invert) {
 
@@ -128,72 +128,72 @@ void Synth_Reset_Initialize() {
 int Synth_Initialize_Preset() {
 
     // system settings
-    SynthParameters.vca_mod_source      = VCA_MOD_SOURCE_DEFAULT;
-    SynthParameters.vca_bypass          = VCA_BYPASS_DEFAULT;
-    SynthParameters.vcf_mod_source      = VCF_MOD_SOURCE_DEFAULT;
-    SynthParameters.fm1_enable          = FM1_ENABLE_DEFAULT;
-    SynthParameters.fm2_enable          = FM2_ENABLE_DEFAULT;
-    SynthParameters.env_invert_mode     = ENV_INVERT_MODE_DEFAULT;
-    SynthParameters.env_loop_mode       = ENV_LOOP_MODE_DEFAULT;
-    SynthParameters.lfo_waveform        = LFO_WAVEFORM_DEFAULT;
+    synth.vca_mod_source      = VCA_MOD_SOURCE_DEFAULT;
+    synth.vca_bypass          = VCA_BYPASS_DEFAULT;
+    synth.vcf_mod_source      = VCF_MOD_SOURCE_DEFAULT;
+    synth.fm1_enable          = FM1_ENABLE_DEFAULT;
+    synth.fm2_enable          = FM2_ENABLE_DEFAULT;
+    synth.env_invert_mode     = ENV_INVERT_MODE_DEFAULT;
+    synth.env_loop_mode       = ENV_LOOP_MODE_DEFAULT;
+    synth.lfo_waveform        = LFO_WAVEFORM_DEFAULT;
 
     // waveform synthesis settings
-    SynthParameters.oscillator1         = OSCILLATOR1_DEFAULT;
-    SynthParameters.oscillator2         = OSCILLATOR2_DEFAULT;
-    SynthParameters.note_offset1        = NOTE_OFFSET1_DEFAULT;
-    SynthParameters.note_offset2        = NOTE_OFFSET2_DEFAULT;
-    SynthParameters.detune_osc1         = DETUNE_OSC1_DEFAULT;
-    SynthParameters.detune_osc2         = DETUNE_OSC2_DEFAULT;
-    SynthParameters.fm_mod_index1       = FM_MOD_INDEX1_DEFAULT;
-    SynthParameters.fm_mod_index2       = FM_MOD_INDEX2_DEFAULT;
-    SynthParameters.fm_harmonic1        = FM_HARMONIC1_DEFAULT;
-    SynthParameters.fm_harmonic2        = FM_HARMONIC2_DEFAULT;
-    SynthParameters.duty_cycle1         = DUTY_CYCLE1_DEFAULT;
-    SynthParameters.duty_cycle2         = DUTY_CYCLE2_DEFAULT;
-    SynthParameters.volume_osc1         = VOLUME_OSC1_DEFAULT;
-    SynthParameters.volume_osc2         = VOLUME_OSC2_DEFAULT;
+    synth.oscillator1         = OSCILLATOR1_DEFAULT;
+    synth.oscillator2         = OSCILLATOR2_DEFAULT;
+    synth.note_offset1        = NOTE_OFFSET1_DEFAULT;
+    synth.note_offset2        = NOTE_OFFSET2_DEFAULT;
+    synth.detune_osc1         = DETUNE_OSC1_DEFAULT;
+    synth.detune_osc2         = DETUNE_OSC2_DEFAULT;
+    synth.fm_mod_index1       = FM_MOD_INDEX1_DEFAULT;
+    synth.fm_mod_index2       = FM_MOD_INDEX2_DEFAULT;
+    synth.fm_harmonic1        = FM_HARMONIC1_DEFAULT;
+    synth.fm_harmonic2        = FM_HARMONIC2_DEFAULT;
+    synth.duty_cycle1         = DUTY_CYCLE1_DEFAULT;
+    synth.duty_cycle2         = DUTY_CYCLE2_DEFAULT;
+    synth.volume_osc1         = VOLUME_OSC1_DEFAULT;
+    synth.volume_osc2         = VOLUME_OSC2_DEFAULT;
 
     // mixer output level settings
-    SynthParameters.dac_mixer_level     = DAC_MIXER_LEVEL_DEFAULT;
-    SynthParameters.filter_out_level    = FILTER_OUT_LEVEL_DEFAULT;
+    synth.dac_mixer_level     = DAC_MIXER_LEVEL_DEFAULT;
+    synth.filter_out_level    = FILTER_OUT_LEVEL_DEFAULT;
 
     // filter modulation source settings
-    SynthParameters.vcf_cv_en           = VCF_CV_EN_DEFAULT;
-    SynthParameters.vcf_cv_sel          = VCF_CV_SEL_DEFAULT;
+    synth.vcf_cv_en           = VCF_CV_EN_DEFAULT;
+    synth.vcf_cv_sel          = VCF_CV_SEL_DEFAULT;
 
     // filter digital pot settings
-    SynthParameters.vcf_cv_intensity    = VCF_CV_INTENSITY_DEFAULT;
-    SynthParameters.vcf_cutoff          = VCF_CUTOFF_DEFAULT;
-    SynthParameters.vcf_resonance       = VCF_RESONANCE_DEFAULT;
+    synth.vcf_cv_intensity    = VCF_CV_INTENSITY_DEFAULT;
+    synth.vcf_cutoff          = VCF_CUTOFF_DEFAULT;
+    synth.vcf_resonance       = VCF_RESONANCE_DEFAULT;
 
     // LFO output settings
-    SynthParameters.lfo_output_en       = LFO_OUTPUT_EN_DEFAULT;
-    SynthParameters.lfo_output_waveform = LFO_OUTPUT_WAVEFORM_DEFAULT;
+    synth.lfo_output_en       = LFO_OUTPUT_EN_DEFAULT;
+    synth.lfo_output_waveform = LFO_OUTPUT_WAVEFORM_DEFAULT;
 
     // LFO output frequency setting
-    SynthParameters.lfo_frequency       = LFO_FREQUENCY_DEFAULT;
+    synth.lfo_frequency       = LFO_FREQUENCY_DEFAULT;
 
     // VCA modulation source settings
-    SynthParameters.vca_cv_en           = VCA_CV_EN_DEFAULT;
-    SynthParameters.vca_cv_sel          = VCA_CV_SEL_DEFAULT;
+    synth.vca_cv_en           = VCA_CV_EN_DEFAULT;
+    synth.vca_cv_sel          = VCA_CV_SEL_DEFAULT;
 
     // VCA output enable/bypass settings
-    SynthParameters.vca_output_en       = VCA_OUTPUT_EN_DEFAULT;
-    SynthParameters.vca_output_sel      = VCA_OUTPUT_SEL_DEFAULT;
+    synth.vca_output_en       = VCA_OUTPUT_EN_DEFAULT;
+    synth.vca_output_sel      = VCA_OUTPUT_SEL_DEFAULT;
 
     // VCA modulation source intensity and offset settings
-    SynthParameters.vca_cv_intensity    = VCA_CV_INTENSITY_DEFAULT;
-    SynthParameters.vca_offset          = VCA_OFFSET_DEFAULT;
+    synth.vca_cv_intensity    = VCA_CV_INTENSITY_DEFAULT;
+    synth.vca_offset          = VCA_OFFSET_DEFAULT;
 
     // envelope output settings
-    SynthParameters.env_en              = ENV_EN_DEFAULT;
-    SynthParameters.env_loop            = ENV_LOOP_DEFAULT;
-    SynthParameters.env_invert          = ENV_INVERT_DEFAULT;
+    synth.env_en              = ENV_EN_DEFAULT;
+    synth.env_loop            = ENV_LOOP_DEFAULT;
+    synth.env_invert          = ENV_INVERT_DEFAULT;
 
     // envelope timing settings
-    SynthParameters.env_attack_rate     = ENV_ATTACK_RATE_DEFAULT;
-    SynthParameters.env_release_rate    = ENV_RELEASE_RATE_DEFAULT;
-    SynthParameters.env_decay_rate      = ENV_DECAY_RATE_DEFAULT;
+    synth.env_attack_rate     = ENV_ATTACK_RATE_DEFAULT;
+    synth.env_release_rate    = ENV_RELEASE_RATE_DEFAULT;
+    synth.env_decay_rate      = ENV_DECAY_RATE_DEFAULT;
 
     Mixer_Digital_Pot_Control();
 
@@ -215,8 +215,8 @@ int Synth_Initialize_Preset() {
 
 void Mixer_Digital_Pot_Control() {
 
-    Digital_Pot_Wiper_Set(0, SynthParameters.dac_mixer_level, 0); // set DAC mixer output level
-    Digital_Pot_Wiper_Set(1, SynthParameters.filter_out_level, 0); // set filter output level
+    Digital_Pot_Wiper_Set(0, synth.dac_mixer_level, 0); // set DAC mixer output level
+    Digital_Pot_Wiper_Set(1, synth.filter_out_level, 0); // set filter output level
 
     return;
 }
@@ -224,10 +224,10 @@ void Mixer_Digital_Pot_Control() {
 void VCA_Mod_Source_Control() {
 
     // control CV enable/disable (active low)
-    sys.gpio_reg = GPIO_State_Change(VCA_CV_SW_PORT, sys.gpio_reg, VCA_CV_SW_PIN, SynthParameters.vca_cv_en == 0);
+    sys.gpio_reg = GPIO_State_Change(VCA_CV_SW_PORT, sys.gpio_reg, VCA_CV_SW_PIN, synth.vca_cv_en == 0);
 
     // select modulation source
-    sys.gpio_reg = GPIO_State_Change(VCA_SEL_PORT, sys.gpio_reg, VCA_SEL_PIN, SynthParameters.vca_cv_sel == 1);
+    sys.gpio_reg = GPIO_State_Change(VCA_SEL_PORT, sys.gpio_reg, VCA_SEL_PIN, synth.vca_cv_sel == 1);
 
     return;
 }
@@ -235,18 +235,18 @@ void VCA_Mod_Source_Control() {
 void VCA_Bypass_Switch_Control() {
 
     // control VCA bypass switch enable/disable (active low)
-    sys.gpio_reg = GPIO_State_Change(VCA_BYP_SW_PORT, sys.gpio_reg, VCA_BYP_SW_PIN, SynthParameters.vca_output_en == 0);
+    sys.gpio_reg = GPIO_State_Change(VCA_BYP_SW_PORT, sys.gpio_reg, VCA_BYP_SW_PIN, synth.vca_output_en == 0);
 
     // update output source selection; true = bypass VCA, false = output through VCA
-    sys.gpio_reg = GPIO_State_Change(VCA_BYP_PORT, sys.gpio_reg, VCA_BYP_PIN, SynthParameters.vca_output_sel == 1);
+    sys.gpio_reg = GPIO_State_Change(VCA_BYP_PORT, sys.gpio_reg, VCA_BYP_PIN, synth.vca_output_sel == 1);
 
     return;
 }
 
 void VCA_Digital_Pot_Control() {
 
-    Digital_Pot_Wiper_Set(6, SynthParameters.vca_cv_intensity, 0); // set intensity of mod source
-    Digital_Pot_Wiper_Set(7, SynthParameters.vca_offset, 0);   // set VCA offset
+    Digital_Pot_Wiper_Set(6, synth.vca_cv_intensity, 0); // set intensity of mod source
+    Digital_Pot_Wiper_Set(7, synth.vca_offset, 0);   // set VCA offset
 
     return;
 }
@@ -254,19 +254,19 @@ void VCA_Digital_Pot_Control() {
 void Filter_Mod_Source_Control() {
 
     // control CV enable/disable (active low)
-    sys.gpio_reg = GPIO_State_Change(VCF_CV_SW_PORT, sys.gpio_reg, VCF_CV_SW_PIN, SynthParameters.vcf_cv_en == 0);
+    sys.gpio_reg = GPIO_State_Change(VCF_CV_SW_PORT, sys.gpio_reg, VCF_CV_SW_PIN, synth.vcf_cv_en == 0);
 
     // select modulation source; true = LFO, false = envelope
-    sys.gpio_reg = GPIO_State_Change(VCF_SEL_PORT, sys.gpio_reg, VCF_SEL_PIN, SynthParameters.vcf_cv_sel == 1);
+    sys.gpio_reg = GPIO_State_Change(VCF_SEL_PORT, sys.gpio_reg, VCF_SEL_PIN, synth.vcf_cv_sel == 1);
 
     return;
 }
 
 void Filter_Digital_Pot_Control() {
 
-    Digital_Pot_Wiper_Set(4, SynthParameters.vcf_cv_intensity, 0); // set intensity of mod source
-    Digital_Pot_Wiper_Set(3, SynthParameters.vcf_cutoff, 0); // set filter cutoff
-    Digital_Pot_Wiper_Set(2, SynthParameters.vcf_resonance, 0); // set resonance intensity
+    Digital_Pot_Wiper_Set(4, synth.vcf_cv_intensity, 0); // set intensity of mod source
+    Digital_Pot_Wiper_Set(3, synth.vcf_cutoff, 0); // set filter cutoff
+    Digital_Pot_Wiper_Set(2, synth.vcf_resonance, 0); // set resonance intensity
 
     return;
 }
@@ -274,17 +274,17 @@ void Filter_Digital_Pot_Control() {
 void LFO_Output_Control() {
 
     // control LFO output enable/disable (active low)
-    sys.gpio_reg = GPIO_State_Change(LFO_EN_PORT, sys.gpio_reg, LFO_EN_PIN, SynthParameters.lfo_output_en == 0);
+    sys.gpio_reg = GPIO_State_Change(LFO_EN_PORT, sys.gpio_reg, LFO_EN_PIN, synth.lfo_output_en == 0);
 
     // select LFO output waveform; true = square wave, false = triangle wave
-    sys.gpio_reg = GPIO_State_Change(LFO_SEL_PORT, sys.gpio_reg, LFO_SEL_PIN, SynthParameters.lfo_output_waveform == 1);
+    sys.gpio_reg = GPIO_State_Change(LFO_SEL_PORT, sys.gpio_reg, LFO_SEL_PIN, synth.lfo_output_waveform == 1);
 
     return;
 }
 
 void LFO_Digital_Pot_Control() {
 
-    Digital_Pot_Wiper_Set(5, SynthParameters.lfo_frequency, 0); // set LFO frequency
+    Digital_Pot_Wiper_Set(5, synth.lfo_frequency, 0); // set LFO frequency
 
     return;
 }
@@ -292,22 +292,22 @@ void LFO_Digital_Pot_Control() {
 void Envelope_Mode_Control() {
 
     // control envelope enable/disable (active low)
-    sys.gpio_reg = GPIO_State_Change(ENV_EN_PORT, sys.gpio_reg, ENV_EN_PIN, SynthParameters.env_en == 0);
+    sys.gpio_reg = GPIO_State_Change(ENV_EN_PORT, sys.gpio_reg, ENV_EN_PIN, synth.env_en == 0);
 
     // select envelope loop/trigger mode; true = trigger mode, false = loop mode
-    sys.gpio_reg = GPIO_State_Change(ENV_LP_PORT, sys.gpio_reg, ENV_LP_PIN, SynthParameters.env_loop == 0);
+    sys.gpio_reg = GPIO_State_Change(ENV_LP_PORT, sys.gpio_reg, ENV_LP_PIN, synth.env_loop == 0);
 
     // select envelope inversion mode; true = inverter output, false = non-inverted output
-    sys.gpio_reg = GPIO_State_Change(ENV_POL_PORT, sys.gpio_reg, ENV_POL_PIN, SynthParameters.env_invert == 0);
+    sys.gpio_reg = GPIO_State_Change(ENV_POL_PORT, sys.gpio_reg, ENV_POL_PIN, synth.env_invert == 0);
 
     return;
 }
 
 void Envelope_Digital_Pot_Control() {
 
-    Digital_Pot_Wiper_Set(8, SynthParameters.env_attack_rate, 0); // set envelope attack rate
-    Digital_Pot_Wiper_Set(9, SynthParameters.env_release_rate, 1); // set envelop release rate
-    Digital_Pot_Wiper_Set(10, SynthParameters.env_decay_rate, 0); // set decay rate and sustain level
+    Digital_Pot_Wiper_Set(8, synth.env_attack_rate, 0); // set envelope attack rate
+    Digital_Pot_Wiper_Set(9, synth.env_release_rate, 1); // set envelop release rate
+    Digital_Pot_Wiper_Set(10, synth.env_decay_rate, 0); // set decay rate and sustain level
 
     return;
 }

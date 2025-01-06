@@ -149,11 +149,11 @@ int main(void)
             Serial_Command_Handler();
         }
 
-        // trigger synth to respond when a key is pressed
+        // trigger synth core to respond when a key is pressed
         if (sys.note_status_bit == 1) {
-            //Waveform_Synthesis_Handler(sys.midi_note_input, sys.midi_note_velocity);
+            Waveform_Synthesis_Handler(sys.midi_note_input, sys.midi_note_velocity);
+            //Waveform_Synthesis_Handler_mod(sys.midi_note_input, sys.midi_note_velocity);
             //Start_Synth_DMA(sys.midi_note_input, sys.midi_note_velocity);
-            Start_Audio_DMA(sys.midi_note_input, sys.midi_note_velocity);
         }
 
     /* USER CODE END WHILE */

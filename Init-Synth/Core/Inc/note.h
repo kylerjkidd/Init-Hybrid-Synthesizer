@@ -26,24 +26,26 @@
 #ifndef INC_NOTE_H_
 #define INC_NOTE_H_
 
-#define sample_rate 16000 // Number of samples per second
-#define HALF_BUFFER_SIZE (sample_rate_q / 2)
+#define SAMPLE_RATE 16006 // Number of samples per second
+#define BUFFER_SIZE 512        // Small buffer for lower latency
+#define NUM_BUFFERS 2          // Double buffering
 #define TAU (2.0 * M_PI)
 #define NUM_NOTES 88 // Number of keys on a piano
 #define A4_FREQ 440.0 // Frequency of A4 (in Hz)
+#define PHASE_MAX 0xFFFFFFFF // 32-bit phase accumulator
 
-//#define BUFFER_SIZE (sample_rate * 2) // Double buffer for stereo
-//#define SAMPLES_PER_BUFFER (sample_rate / 2) // 8000 samples per half buffer
-#define SAMPLES_PER_BUFFER 8000 // 8000 samples per half buffer
-#define BUFFER_SIZE (SAMPLES_PER_BUFFER * 4) // Total buffer size for stereo (32000)
-extern int16_t audio_buffer[BUFFER_SIZE];
-extern volatile uint8_t buffer_half;
-extern volatile uint32_t sample_counter; // Track total samples for continuous time
+
 
 // ===========================================================================================================
 // waveform synthesis struct declaration
 
 typedef struct {
+
+
+
+    // serial check flags
+    int midi_check_needed;
+    int usb_check_needed;
 
     // duty cycle
     float duty1;
@@ -80,9 +82,7 @@ int16_t Synthesize_Sawtooth_Wave(float t, float freq);
 
 int Waveform_Synthesis_Handler(int midi_note, int velocity);
 
-void Start_Synth_DMA(int midi_note, int velocity);
-void Stop_Synth_DMA(void);
-void Fill_Audio_Buffer(uint16_t start_idx, uint16_t length);
+
 
 
 #endif /* INC_NOTE_H_ */

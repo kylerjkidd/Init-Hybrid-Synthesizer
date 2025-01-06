@@ -95,7 +95,7 @@ void DAC_Channel_Mute(int ch_select, int ch_mute) {
     register_addr = ch_select ? DAC_REG_VOL_R : DAC_REG_VOL_L;
 
     // soft-mute channel if mute bit is set, else set volume level to system setting
-    ch_level = ch_mute ? 0x40 : (ch_select ? SynthParameters.volume_osc2 : SynthParameters.volume_osc1);
+    ch_level = ch_mute ? 0x40 : (ch_select ? synth.volume_osc2 : synth.volume_osc1);
 
     DAC_Register_Write(register_addr, ch_level);
 

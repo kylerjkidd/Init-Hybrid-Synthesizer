@@ -27,21 +27,19 @@
 #define INC_NOTE_H_
 
 #define SAMPLE_RATE 16006 // Number of samples per second
-#define BUFFER_SIZE 512        // Small buffer for lower latency
-#define NUM_BUFFERS 2          // Double buffering
+#define SINE_FREQ 440
+#define BUFFER_SIZE 512*1  // Must be a power of 2 for efficient DMA
+#define PHASE_MAX 0xFFFFFFFF // 32-bit phase accumulator
+//#define PI 3.14159265359f
+
 #define TAU (2.0 * M_PI)
 #define NUM_NOTES 88 // Number of keys on a piano
 #define A4_FREQ 440.0 // Frequency of A4 (in Hz)
-#define PHASE_MAX 0xFFFFFFFF // 32-bit phase accumulator
-
-
 
 // ===========================================================================================================
 // waveform synthesis struct declaration
 
 typedef struct {
-
-
 
     // serial check flags
     int midi_check_needed;
@@ -74,14 +72,7 @@ float Calculate_Frequency(float note_number);
 float Calculate_Modulation_Index(int intensity);
 float Calculate_Modulation_Ratio(int ratio);
 
-int16_t Synthesize_Sine_Wave_FM(float t, float freq, float mod_index, float harmonic_ratio);
-int16_t Synthesize_Sine_Wave(float t, float freq);
-int16_t Synthesize_Pulse_Wave(float t, float freq, float duty_cycle);
-int16_t Synthesize_Triangle_Wave(float t, float freq);
-int16_t Synthesize_Sawtooth_Wave(float t, float freq);
-
-int Waveform_Synthesis_Handler(int midi_note, int velocity);
-
+void Generate_Sine_Samples(void);
 
 
 

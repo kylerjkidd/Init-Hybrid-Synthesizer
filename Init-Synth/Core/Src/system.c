@@ -53,6 +53,7 @@ void System_Reset_Initialize(){
 	sys.red_led_state = 0;
 	sys.blink_counter = 0;
 	sys.write_protect = 0;
+	sys.reset_state = 0;
 
 	// communication buffers
 	sys.usb_vcp_buffer[64] = 0;
@@ -96,6 +97,15 @@ void System_Reset_Initialize(){
 
 // ===========================================================================================================
 // system functions
+
+void System_Reset_Handler(){
+
+    sys.reset_state = 1;
+
+    HAL_TIM_Base_Start_IT(&htim6); // start LED timer
+
+    return;
+}
 
 void Write_Protect_Control(){
 
@@ -188,6 +198,7 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim){
 
 	if(htim == &htim6){
 
+        // when an error is encountered, blink red LED twice
 		if(sys.red_led_state == 1) {
 
 	        if (sys.blink_counter < 4) {
@@ -200,6 +211,7 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim){
 	        }
 		}
 
+        // when command input successful, blink green LED once
 		if(sys.green_led_state == 1) {
 
 	        if (sys.blink_counter < 2) {
@@ -211,6 +223,22 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim){
 	            sys.blink_counter = 0;
 	        }
 		}
+
+		// when software reset is asserted, blink both LEDs alternating
+        if(sys.reset_state == 1) {
+
+            if (sys.blink_counter < 6) {
+                HAL_GPIO_TogglePin(GRN_LED_PORT, GRN_LED_PIN);
+                HAL_GPIO_TogglePin(RED_LED_PORT, RED_LED_PIN);
+                sys.blink_counter++;
+            } else {
+                HAL_TIM_Base_Stop_IT(&htim6); // stop the timer
+                sys.reset_state = 0;
+                sys.blink_counter = 0;
+            }
+        }
+
+
 
 	}
 

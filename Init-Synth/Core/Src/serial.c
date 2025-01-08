@@ -119,6 +119,8 @@ void Serial_Command_Handler() {
             break;
         case 'R': // reset command
 
+            System_Reset_Handler();
+
             for (int i = 0; i < 6; i++) {
                 HAL_GPIO_TogglePin(GRN_LED_PORT, GRN_LED_PIN);
                 HAL_GPIO_TogglePin(RED_LED_PORT, RED_LED_PIN);

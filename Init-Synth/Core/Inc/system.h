@@ -98,6 +98,7 @@ typedef struct {
 	int	red_led_state;
 	int blink_counter;
 	int write_protect;
+	int reset_state;
 
 	// communication buffers
 	uint8_t usb_vcp_buffer[64];
@@ -134,6 +135,7 @@ extern System sys;
 
 void System_Reset_Initialize();
 
+void System_Reset_Handler();
 void Write_Protect_Control();
 void MIDI_Port_Control();
 void Gate_Control();

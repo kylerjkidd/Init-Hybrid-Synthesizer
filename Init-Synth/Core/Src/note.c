@@ -80,178 +80,139 @@ float Calculate_Modulation_Ratio(int ratio) {
     return mod_ratio;
 }
 
-int16_t Synthesize_Sine_Wave_FM(float t, float freq, float mod_index, float harmonic_ratio) {
+// Double buffer for DMA ping-pong operation
+// Each sample needs left and right channel data
+int16_t sine_buffer[2][BUFFER_SIZE * 2];  // Doubled for stereo
+volatile uint8_t current_buffer = 0;
+volatile int current_wave = 1;
 
-    int16_t sample;
-    sample = 32767 * arm_sin_f32( (freq * TAU * t) + (mod_index * arm_sin_f32( freq * harmonic_ratio * TAU * t))); // sine wave formula
+// Track which half of the buffer we're currently processing
+static uint8_t current_half = 0;
 
-    return sample;
+
+float Phase_To_Float(uint32_t phase) {
+    return (float)phase / (float)PHASE_MAX;
 }
 
-int16_t Synthesize_Sine_Wave(float t, float freq) {
+//static double current_phase = 0.0;
+const double freq = 10.0;
+const double sample_rate = 16000.0;
+//const double phase_increment = (freq * 2.0 * M_PI) / sample_rate;
 
-    int16_t sample;
-    sample = 32767 * arm_sin_f32(freq * TAU * t); // sine wave formula
+// Function to generate triangle wave
+double triangle_wave(double phase) {
+    // Convert phase to 0-1 range
+    double normalized = phase / (2.0 * M_PI);
 
-    return sample;
-}
-
-int16_t Synthesize_Pulse_Wave(float t, float freq, float duty_cycle) {
-
-    int16_t sample;
-    float phase = fmodf(t * freq, 1.0); // phase of the wave
-    sample = 32767 * ((phase < duty_cycle) ? 1.0 : -1.0); // square wave formula with adjustable duty cycle
-
-    return sample;
-}
-
-int16_t Synthesize_Triangle_Wave(float t, float freq) {
-
-    int16_t sample;
-    float phase = fmodf(t * freq, 1.0); // phase of the wave
-
-    // triangle wave formula
-    if (phase < 0.25)
-        sample = 32767 * (phase * 4.0);
-    else if (phase < 0.75)
-        sample = 32767 * (2.0 - (phase * 4.0));
-    else
-        sample = 32767 * ((phase - 1.0) * 4.0);
-
-    return sample;
-}
-
-int16_t Synthesize_Sawtooth_Wave(float t, float freq) {
-
-    int16_t sample;
-    sample = 32767 * fmodf(t * freq, 1.0) * 2.0 - 32767; // sawtooth wave formula
-
-    return sample;
-}
-
-int Waveform_Synthesis_Handler(int midi_note, int velocity) {
-
-    HAL_StatusTypeDef res;
-    int16_t signal[SAMPLE_RATE];
-    const int nsamples = SAMPLE_RATE;
-
-    int offset1 = (synth.note_offset1 - 12);
-    int offset2 = (synth.note_offset2 - 12);
-
-    float detune1 = ((float) synth.detune_osc1 - 100) / 100;
-    float detune2 = ((float) synth.detune_osc2 - 100) / 100;
-
-    // duty cycle
-    osc.duty1 = ((float) synth.duty_cycle1 + 1) / 100;
-    osc.duty2 = ((float) synth.duty_cycle2 + 1) / 100;
-
-    // modulation index
-    osc.mod_index1 = Calculate_Modulation_Index(synth.fm_mod_index1);
-    osc.mod_index2 = Calculate_Modulation_Index(synth.fm_mod_index2);
-
-    // modulation ratio
-    osc.mod_ratio1 = Calculate_Modulation_Ratio(synth.fm_harmonic1);
-    osc.mod_ratio2 = Calculate_Modulation_Ratio(synth.fm_harmonic2);
-
-    // oscillator frequency
-    osc.freq1 = Calculate_Frequency(midi_note + offset1 + detune1);
-    osc.freq2 = Calculate_Frequency(midi_note + offset2 + detune2);
-
-    // even indices (signal[i]) represent the left channel of the DAC (Oscillator 1)
-    // odd indices  (signal[i+1]) represent the right channel of the DAC (Oscillator 2)
-    // this allows the production of two distinctly programmable waveforms with one audio DAC
-
-    int i = 0;
-    while (i < nsamples) {
-        float t = ((float) i / 2.0) / ((float) nsamples);
-
-        // oscillator 1 handler
-        switch (synth.oscillator1) {
-           case 0:
-               signal[i] = 0; // oscillator disabled
-               break;
-           case 1:
-
-               if(synth.fm1_enable){ // if FM is enabled, sine output will be modulated
-
-                    signal[i] = Synthesize_Sine_Wave_FM(t, osc.freq1, osc.mod_index1, osc.mod_ratio1);
-               }
-               else signal[i] = Synthesize_Sine_Wave(t, osc.freq1);
-
-               break;
-           case 2:
-               signal[i] = Synthesize_Pulse_Wave(t, osc.freq1, osc.duty1);
-               break;
-           case 3:
-               signal[i] = Synthesize_Triangle_Wave(t, osc.freq1);
-               break;
-           case 4:
-               signal[i] = Synthesize_Sawtooth_Wave(t, osc.freq1);
-               //signal[i] = Synthesize_Sawtooth_Wave(t, 440);
-               break;
-           default:
-               return 1;
-        }
-
-        if(sys.velocity_enable) {
-            signal[i] = signal[i]*(velocity/127); // adjust intensity per velocity
-        }
-
-        // oscillator 2 handler
-        switch (synth.oscillator2) {
-           case 0:
-               signal[i+1] = 0; // oscillator disabled
-               break;
-           case 1:
-
-               if(synth.fm2_enable){ // if FM is enabled, sine output will be modulated
-
-                    signal[i+1] = Synthesize_Sine_Wave_FM(t, osc.freq2, osc.mod_index2, osc.mod_ratio2);
-               }
-               else signal[i+1] = Synthesize_Sine_Wave(t, osc.freq2);
-
-               break;
-           case 2:
-               signal[i+1] = Synthesize_Pulse_Wave(t, osc.freq2, osc.duty2);
-               break;
-           case 3:
-               signal[i+1] = Synthesize_Triangle_Wave(t, osc.freq2);
-               break;
-           case 4:
-               signal[i+1] = Synthesize_Sawtooth_Wave(t, osc.freq2);
-               //signal[i+1] = Synthesize_Sawtooth_Wave(t, 440);
-               break;
-           default:
-               return 1;
-        }
-
-        if(sys.velocity_enable) {
-            signal[i+1] = signal[i+1]*(velocity/127); // adjust intensity per velocity
-        }
-
-        i += 2;
+    // Triangle wave calculation
+    double triangle;
+    if (normalized < 0.25) {
+        triangle = 4.0 * normalized;
+    } else if (normalized < 0.75) {
+        triangle = 2.0 - (4.0 * normalized);
+    } else {
+        triangle = -4.0 + (4.0 * normalized);
     }
 
-    // while a key is held, the audio DAC will output the generated waveforms on loop
-    while (sys.note_status_bit == 1) {
+    return triangle;
+}
 
-        res = HAL_I2S_Transmit(&hi2s2, (uint16_t*) signal, nsamples, 10);
-        if (res != HAL_OK) {
-            return 1;
+void HAL_I2S_TxCpltCallback(I2S_HandleTypeDef *hi2s)
+{
+    // This triggers at the end of the complete buffer
+    current_half = 1;  // We're now in the second half
+    // Generate samples for the first half while second half is playing
+    //Generate_Buffer(&sine_buffer[0][0]);
+    Generate_Buffer(&sine_buffer[0][BUFFER_SIZE]);
+}
+
+void HAL_I2S_TxHalfCpltCallback(I2S_HandleTypeDef *hi2s)
+{
+    // This triggers halfway through the buffer
+    current_half = 0;  // We're now in the first half
+    // Generate samples for the second half while first half is playing
+    Generate_Buffer(&sine_buffer[0][0]);
+}
+
+static uint32_t current_phase = 0;
+static uint32_t current_sample = 0;
+int16_t direction = 1;  // 1 for increment, -1 for decrement
+
+// For a 32-bit accumulator
+#define PHASE_MAX 0xFFFFFFFF
+// Calculate phase increment: (frequency * PHASE_MAX) / SAMPLE_RATE
+const uint32_t phase_increment = (uint32_t)((freq * (double)PHASE_MAX) / 16006.0);
+
+// Convert phase accumulator value to radians for sine calculation
+double phase_to_radians(uint32_t phase) {
+    return ((double)phase / (double)PHASE_MAX) * 2.0 * M_PI;
+}
+
+// Convert phase accumulator to -1 to 1 for triangle
+double phase_to_triangle(uint32_t phase) {
+    double normalized = (double)phase / (double)PHASE_MAX;
+    if (normalized < 0.25) {
+        return 4.0 * normalized;
+    } else if (normalized < 0.75) {
+        return 2.0 - (4.0 * normalized);
+    } else {
+        return -4.0 + (4.0 * normalized);
+    }
+}
+
+void Generate_Buffer(uint16_t* buffer)
+{
+    uint32_t phase = current_phase;
+    int16_t sample = current_sample;
+
+    for (int i = 0; i < BUFFER_SIZE/2; i++)
+    {
+//        double value;
+//        switch(current_wave) {
+//            case 0:
+//                value = sin(phase_to_radians(phase));
+//                break;
+//            case 1:
+//                value = phase_to_triangle(phase);
+//                break;
+//            default:
+//                value = sin(phase_to_radians(phase));
+//                break;
+//        }
+//        if(current_half){
+//            sample = 32767;
+//        }
+//        else  sample = 0;
+
+        sample += direction; // Update sample in the current direction
+
+        // Check for overflow or underflow and reverse direction
+        if (sample == INT16_MAX) {
+            direction = -1; // Start decrementing
+        } else if (sample == INT16_MIN) {
+            direction = 1;  // Start incrementing
         }
 
-        // check for note off command in either MIDI or USB buffer
-        if (sys.midi_data_present == 1) {
-            MIDI_Decode_Handler();
-            break;
-        }
+        //int16_t sample = (int16_t)(value * 32000.0);
+        buffer[i*2] = sample;
+        buffer[i*2 + 1] = sample;
 
-        if (sys.usb_data_present == 1) {
-            Serial_Command_Handler();
-            break;
-        }
-
+        // Add phase increment with wraparound
+        phase += phase_increment;
     }
 
-    return 0;
+    current_sample = sample;
+    current_phase = phase;
+}
+
+void Start_Synth(void)
+{
+    // Initialize both halves of the buffer
+    current_half = 0;
+    Generate_Buffer(&sine_buffer[0][0]);
+    current_half = 1;
+    Generate_Buffer(&sine_buffer[0][BUFFER_SIZE]);
+
+    // Start DMA
+    HAL_I2S_Transmit_DMA(&hi2s2, (uint16_t*)sine_buffer[0], BUFFER_SIZE * 2);
 }

@@ -151,7 +151,9 @@ int main(void)
 
         // trigger synth core to respond when a key is pressed
         if (sys.note_status_bit == 1) {
-            Waveform_Synthesis_Handler(sys.midi_note_input, sys.midi_note_velocity);
+
+            Start_Synth();
+            //Waveform_Synthesis_Handler(sys.midi_note_input, sys.midi_note_velocity);
             //Waveform_Synthesis_Handler_mod(sys.midi_note_input, sys.midi_note_velocity);
             //Start_Synth_DMA(sys.midi_note_input, sys.midi_note_velocity);
         }

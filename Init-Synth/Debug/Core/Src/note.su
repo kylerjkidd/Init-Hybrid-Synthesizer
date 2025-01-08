@@ -1,9 +1,11 @@
 ../Core/Src/note.c:41:7:Calculate_Frequency	16	static
 ../Core/Src/note.c:45:7:Calculate_Modulation_Index	24	static
 ../Core/Src/note.c:69:7:Calculate_Modulation_Ratio	24	static
-../Core/Src/note.c:83:9:Synthesize_Sine_Wave_FM	48	static
-../Core/Src/note.c:91:9:Synthesize_Sine_Wave	32	static
-../Core/Src/note.c:99:9:Synthesize_Pulse_Wave	32	static
-../Core/Src/note.c:108:9:Synthesize_Triangle_Wave	24	static
-../Core/Src/note.c:124:9:Synthesize_Sawtooth_Wave	24	static
-../Core/Src/note.c:132:5:Waveform_Synthesis_Handler	32072	static
+../Core/Src/note.c:93:7:Phase_To_Float	16	static
+../Core/Src/note.c:103:8:triangle_wave	32	static
+../Core/Src/note.c:120:6:HAL_I2S_TxCpltCallback	16	static
+../Core/Src/note.c:129:6:HAL_I2S_TxHalfCpltCallback	16	static
+../Core/Src/note.c:147:8:phase_to_radians	16	static
+../Core/Src/note.c:152:8:phase_to_triangle	24	static
+../Core/Src/note.c:163:6:Generate_Buffer	32	static
+../Core/Src/note.c:208:6:Start_Synth	8	static

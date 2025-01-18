@@ -41,7 +41,7 @@ void System_Reset_Initialize(){
 
     // firmware version
     sys.major_version = 9;
-    sys.minor_version = 1;
+    sys.minor_version = 2;
     sys.revision      = 1;
 
 	// system controls
@@ -80,11 +80,15 @@ void System_Reset_Initialize(){
 	sys.velocity_enable = 0;
 	sys.gpio_reg = 0;
 
+    DAC_Register_Init();
+
+    HAL_Delay(50);
+
 	HAL_GPIO_WritePin(RED_LED_PORT, RED_LED_PIN, SET); // red
 
 	HAL_GPIO_WritePin(GPIOB, GPIO_PIN_14, SET); // enable analog power supply
 
-	DAC_Register_Init();
+	//DAC_Register_Init();
 
 	GPIO_Register_Init();
 
@@ -103,6 +107,12 @@ void System_Reset_Handler(){
     sys.reset_state = 1;
 
     HAL_TIM_Base_Start_IT(&htim6); // start LED timer
+
+    DAC_Shutdown();
+
+    HAL_GPIO_WritePin(GPIOB, GPIO_PIN_14, RESET); // disable analog power supply
+
+    NVIC_SystemReset();
 
     return;
 }
@@ -224,11 +234,12 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim){
 	        }
 		}
 
-		// when software reset is asserted, blink both LEDs alternating
+		// when software reset is asserted, hold green LED on, and blink red LED 3 times
         if(sys.reset_state == 1) {
 
+            HAL_GPIO_WritePin(GRN_LED_PORT, GRN_LED_PIN, SET);
+
             if (sys.blink_counter < 6) {
-                HAL_GPIO_TogglePin(GRN_LED_PORT, GRN_LED_PIN);
                 HAL_GPIO_TogglePin(RED_LED_PORT, RED_LED_PIN);
                 sys.blink_counter++;
             } else {

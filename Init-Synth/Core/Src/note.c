@@ -29,6 +29,7 @@
 #include "i2s.h"
 #include "math.h"
 #include "stdint.h"
+#include "stdbool.h"
 
 #include "midi.h"
 #include "note.h"
@@ -82,7 +83,8 @@ float Calculate_Modulation_Ratio(int ratio) {
 
 // Double buffer for DMA ping-pong operation
 // Each sample needs left and right channel data
-int16_t sine_buffer[2][BUFFER_SIZE * 2];  // Doubled for stereo
+int16_t audio_buffer[BUFFER_SIZE * 2];  // Doubled for stereo
+//ALIGN_32BYTES(int16_t audio_buffer[BUFFER_SIZE * 2]);  // Align for efficient DMA
 volatile uint8_t current_buffer = 0;
 volatile int current_wave = 1;
 
@@ -90,129 +92,161 @@ volatile int current_wave = 1;
 static uint8_t current_half = 0;
 
 
-float Phase_To_Float(uint32_t phase) {
-    return (float)phase / (float)PHASE_MAX;
-}
-
-//static double current_phase = 0.0;
-const double freq = 10.0;
-const double sample_rate = 16000.0;
-//const double phase_increment = (freq * 2.0 * M_PI) / sample_rate;
-
-// Function to generate triangle wave
-double triangle_wave(double phase) {
-    // Convert phase to 0-1 range
-    double normalized = phase / (2.0 * M_PI);
-
-    // Triangle wave calculation
-    double triangle;
-    if (normalized < 0.25) {
-        triangle = 4.0 * normalized;
-    } else if (normalized < 0.75) {
-        triangle = 2.0 - (4.0 * normalized);
-    } else {
-        triangle = -4.0 + (4.0 * normalized);
-    }
-
-    return triangle;
-}
-
-void HAL_I2S_TxCpltCallback(I2S_HandleTypeDef *hi2s)
-{
-    // This triggers at the end of the complete buffer
-    current_half = 1;  // We're now in the second half
-    // Generate samples for the first half while second half is playing
-    //Generate_Buffer(&sine_buffer[0][0]);
-    Generate_Buffer(&sine_buffer[0][BUFFER_SIZE]);
-}
-
-void HAL_I2S_TxHalfCpltCallback(I2S_HandleTypeDef *hi2s)
-{
-    // This triggers halfway through the buffer
-    current_half = 0;  // We're now in the first half
-    // Generate samples for the second half while first half is playing
-    Generate_Buffer(&sine_buffer[0][0]);
-}
+typedef struct {
+    int type;
+    float frequency;    // Hz
+    float phase_accu;   // Accumulated phase (not wrapped)
+} WaveformParams;
 
 static uint32_t current_phase = 0;
 static uint32_t current_sample = 0;
 int16_t direction = 1;  // 1 for increment, -1 for decrement
 
-// For a 32-bit accumulator
-#define PHASE_MAX 0xFFFFFFFF
-// Calculate phase increment: (frequency * PHASE_MAX) / SAMPLE_RATE
-const uint32_t phase_increment = (uint32_t)((freq * (double)PHASE_MAX) / 16006.0);
+// Function to generate a single sample
+static int16_t Generate_Sample(WaveformParams *params, float phase) {
+    float sample = 0.0f;
+    float wrapped_phase = fmodf(phase, 2.0f * PI);
+    //float wrapped_phase = fmodf(*phase, 2.0f * PI);  // Wrap phase for trig functions
+    //float wrapped_phase = phase - floorf(phase/(2.0f * PI)) * 2.0f * PI;
+    //float wrapped_phase = *phase - floorf(*phase/(2.0f * PI)) * 2.0f * PI;
+    //int16_t sample;
 
-// Convert phase accumulator value to radians for sine calculation
-double phase_to_radians(uint32_t phase) {
-    return ((double)phase / (double)PHASE_MAX) * 2.0 * M_PI;
-}
+    switch (params->type) {
+        case 1:
+            sample = sinf(wrapped_phase);
+            //sample = get_sample_from_lut(sine_lut, wrapped_phase);
+            break;
 
-// Convert phase accumulator to -1 to 1 for triangle
-double phase_to_triangle(uint32_t phase) {
-    double normalized = (double)phase / (double)PHASE_MAX;
-    if (normalized < 0.25) {
-        return 4.0 * normalized;
-    } else if (normalized < 0.75) {
-        return 2.0 - (4.0 * normalized);
-    } else {
-        return -4.0 + (4.0 * normalized);
+        case 2:
+            sample = (sinf(wrapped_phase) > 0.0f) ? 1.0f : -1.0f;
+            //sample = get_sample_from_lut(square_lut, wrapped_phase);
+            break;
+
+        case 3:
+            sample = 2.0f * fabsf(2.0f * (wrapped_phase/(2.0f * PI) - floorf(wrapped_phase/(2.0f * PI) + 0.5f))) - 1.0f;
+            //sample = get_sample_from_lut(triangle_lut, wrapped_phase);
+            break;
+
+        case 4:
+            sample = 2.0f * (wrapped_phase/(2.0f * PI) - floorf(0.5f + wrapped_phase/(2.0f * PI)));
+            //sample = get_sample_from_lut(sawtooth_lut, wrapped_phase);
+            break;
     }
+
+    // convert to 16-bit integer
+    return (int16_t)(sample * 32000);
 }
 
-void Generate_Buffer(uint16_t* buffer)
-{
-    uint32_t phase = current_phase;
-    int16_t sample = current_sample;
+void Fill_Buffer(uint16_t *i2s_buffer, uint32_t buffer_size, WaveformParams *left_params, WaveformParams *right_params) {
 
-    for (int i = 0; i < BUFFER_SIZE/2; i++)
+    // start from last accumulated phases
+    float left_phase = left_params->phase_accu;
+    float right_phase = right_params->phase_accu;
+
+    // calculate phase increment per cycle
+    float left_phase_increment = 2.0f * PI * left_params->frequency / SAMPLE_RATE;
+    float right_phase_increment = 2.0f * PI * right_params->frequency / SAMPLE_RATE;
+
+    for (int i = 0; i < buffer_size/2; i++)
     {
-//        double value;
-//        switch(current_wave) {
-//            case 0:
-//                value = sin(phase_to_radians(phase));
-//                break;
-//            case 1:
-//                value = phase_to_triangle(phase);
-//                break;
-//            default:
-//                value = sin(phase_to_radians(phase));
-//                break;
-//        }
-//        if(current_half){
-//            sample = 32767;
-//        }
-//        else  sample = 0;
+        int16_t left_sample = Generate_Sample(left_params, left_phase);
+        int16_t right_sample = Generate_Sample(right_params, right_phase);
 
-        sample += direction; // Update sample in the current direction
+        // add phase increment with wraparound
+        left_phase += left_phase_increment;
+        right_phase += right_phase_increment;
 
-        // Check for overflow or underflow and reverse direction
-        if (sample == INT16_MAX) {
-            direction = -1; // Start decrementing
-        } else if (sample == INT16_MIN) {
-            direction = 1;  // Start incrementing
-        }
+        // load samples into buffer
+        i2s_buffer[i*2] = left_sample;
+        i2s_buffer[i*2 + 1] = right_sample;
 
-        //int16_t sample = (int16_t)(value * 32000.0);
-        buffer[i*2] = sample;
-        buffer[i*2 + 1] = sample;
-
-        // Add phase increment with wraparound
-        phase += phase_increment;
     }
 
-    current_sample = sample;
-    current_phase = phase;
+    // Store the accumulated phases for next buffer
+    left_params->phase_accu = left_phase;
+    right_params->phase_accu = right_phase;
 }
 
-void Start_Synth(void)
-{
-    // Initialize both halves of the buffer
-    current_half = 0;
-    Generate_Buffer(&sine_buffer[0][0]);
-    current_half = 1;
-    Generate_Buffer(&sine_buffer[0][BUFFER_SIZE]);
+// Initialize waveform parameters
+void Init_Waveform_Parameters(WaveformParams *params, int type, float freq) {
+    params->type = type;
+    params->frequency = freq;
+    params->phase_accu = 0.0f;  // Start with zero phase
+}
 
-    // Start DMA
-    HAL_I2S_Transmit_DMA(&hi2s2, (uint16_t*)sine_buffer[0], BUFFER_SIZE * 2);
+// Waveform state
+static WaveformParams left_channel;
+static WaveformParams right_channel;
+
+// DMA complete transfer callback
+void HAL_I2S_TxCpltCallback(I2S_HandleTypeDef *hi2s) {
+
+    // while a key is pressed, load the audio buffer
+    if(sys.note_status_bit == 1) {
+
+        Fill_Buffer((uint16_t*)&audio_buffer[0], BUFFER_SIZE, &left_channel, &right_channel);
+
+    } else {
+        // clear first half of buffer and stop DMA
+        for(uint16_t i = 0; i < BUFFER_SIZE * 1; i++) {
+            audio_buffer[i] = 0;
+        }
+        HAL_I2S_DMAStop(hi2s);
+    }
+
+    return;
+}
+
+// DMA half transfer callback
+void HAL_I2S_TxHalfCpltCallback(I2S_HandleTypeDef *hi2s) {
+
+    // while a key is pressed, load the audio buffer
+    if(sys.note_status_bit == 1) {
+
+        Fill_Buffer((uint16_t*)&audio_buffer[BUFFER_SIZE], BUFFER_SIZE, &left_channel, &right_channel);
+
+    } else {
+        // clear second half of buffer and stop DMA
+        for(uint16_t i = BUFFER_SIZE; i < BUFFER_SIZE * 2; i++) {
+            audio_buffer[i] = 0;
+        }
+        HAL_I2S_DMAStop(hi2s);
+    }
+
+    return;
+}
+
+void Start_Synth() {
+
+    static int initialized = 0;  // use static
+
+    if (!initialized) {
+
+        // initialize both channel parameters
+        Init_Waveform_Parameters(&left_channel, 4, 440.0);
+        Init_Waveform_Parameters(&right_channel, 4, 440.0);
+
+        // initialize both halves of the buffer
+        Fill_Buffer((uint16_t*)&audio_buffer[0],           BUFFER_SIZE, &left_channel, &right_channel);
+        //Fill_Buffer((uint16_t*)&audio_buffer[BUFFER_SIZE], BUFFER_SIZE, &left_channel, &right_channel);
+
+        initialized = 1;
+
+        //HAL_I2S_Transmit_DMA(&hi2s2, (uint16_t*)audio_buffer, BUFFER_SIZE * 2);
+    }
+
+    HAL_I2S_Transmit_DMA(&hi2s2, (uint16_t*)audio_buffer, BUFFER_SIZE * 2);
+
+//    if(initialized) {
+//        // Start DMA
+//        HAL_I2S_Transmit_DMA(&hi2s2, (uint16_t*)audio_buffer, BUFFER_SIZE * 2);
+//    }
+
+    return;
+}
+
+// MIDI/USB handlers need to stop DMA when note off received
+void Stop_Synth() {
+    sys.note_status_bit = 0;
+    // DMA will stop at next callback
 }

@@ -26,14 +26,19 @@
 #ifndef INC_NOTE_H_
 #define INC_NOTE_H_
 
-#define SAMPLE_RATE 16006 // Number of samples per second
+#define SAMPLE_RATE 32000 // Number of samples per second
 #define SINE_FREQ 440
-#define BUFFER_SIZE 512*1  // Must be a power of 2 for efficient DMA
+#define BUFFER_SIZE 256*2  // Must be a power of 2 for efficient DMA
+#define MAX_AMPLITUDE   32767   // For 16-bit DAC
 #define PHASE_MAX 0xFFFFFFFF // 32-bit phase accumulator
 //#define PI 3.14159265359f
 
+#define LUT_SIZE        1024    // Size of lookup table (power of 2 recommended)
+#define LUT_MASK        (LUT_SIZE - 1)  // For fast modulo
+#define PHASE_TO_LUT    ((float)LUT_SIZE / (2.0f * PI))  // Phase to LUT index conversion
+
 #define TAU (2.0 * M_PI)
-#define NUM_NOTES 88 // Number of keys on a piano
+#define NUM_NOTES 108 // Number of keys on a piano
 #define A4_FREQ 440.0 // Frequency of A4 (in Hz)
 
 // ===========================================================================================================
@@ -73,6 +78,8 @@ float Calculate_Modulation_Index(int intensity);
 float Calculate_Modulation_Ratio(int ratio);
 
 void Generate_Sine_Samples(void);
+
+void Generate_Buffer(uint16_t* buffer);
 
 
 

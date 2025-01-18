@@ -70,7 +70,7 @@ void MIDI_Decode_Handler() {
         Gate_Control();
         error_check = 0;
     } else {
-        sys.note_status_bit = -1; // invalid status command
+        sys.note_status_bit = 0; // invalid status command
     }
 
     Command_Blink_Status_LED(error_check); // report error status

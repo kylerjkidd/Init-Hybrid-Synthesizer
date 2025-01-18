@@ -101,3 +101,29 @@ void DAC_Channel_Mute(int ch_select, int ch_mute) {
 
     return;
 }
+
+void DAC_Shutdown() {
+
+    DAC_Register_Write(DAC_REG_ATTEN_L, 0x7F); // left channel soft mute enable
+    DAC_Register_Write(DAC_REG_ATTEN_R, 0x7F); // right channel soft mute enable
+
+    DAC_Register_Write(DAC_REG_ANALOG_MIX_SW, 0x11); // analog mixer close switch 2 and 5
+
+    DAC_Register_Write(DAC_REG_DAC_PWR, 0xEC); // power on bias circuitry and headphone amplifier
+
+    DAC_Register_Write(DAC_REG_ANALOG_GAIN_EN, 0x00); // power down analog front end
+
+    DAC_Register_Write(DAC_REG_MIC_BOOST, 0x00); // set PG1 and PG2 to 0dB gain
+
+    DAC_Register_Write(DAC_REG_ANALOG_CONFIG, 0x00); // VCOM power down
+
+    HAL_Delay(750); // allow time for VCOM to reach ground level
+
+    DAC_Register_Write(DAC_REG_DAC_PWR, 0xE0); // power down headphone and speaker amplifier
+
+    DAC_Register_Write(DAC_REG_ANALOG_MIXER, 0x00); // analog mixer power down
+
+    DAC_Register_Write(DAC_REG_DAC_PWR, 0x00); // power down DAC and analog bias
+
+    return;
+}

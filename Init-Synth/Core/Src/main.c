@@ -158,6 +158,14 @@ int main(void)
             //Start_Synth_DMA(sys.midi_note_input, sys.midi_note_velocity);
         }
 
+        if (sys.note_status_bit == 0) {
+
+            Stop_Synth();
+            //Waveform_Synthesis_Handler(sys.midi_note_input, sys.midi_note_velocity);
+            //Waveform_Synthesis_Handler_mod(sys.midi_note_input, sys.midi_note_velocity);
+            //Start_Synth_DMA(sys.midi_note_input, sys.midi_note_velocity);
+        }
+
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
@@ -186,10 +194,10 @@ void SystemClock_Config(void)
   RCC_OscInitStruct.HSI48State = RCC_HSI48_ON;
   RCC_OscInitStruct.PLL.PLLState = RCC_PLL_ON;
   RCC_OscInitStruct.PLL.PLLSource = RCC_PLLSOURCE_HSE;
-  RCC_OscInitStruct.PLL.PLLM = RCC_PLLM_DIV2;
-  RCC_OscInitStruct.PLL.PLLN = 28;
+  RCC_OscInitStruct.PLL.PLLM = RCC_PLLM_DIV4;
+  RCC_OscInitStruct.PLL.PLLN = 40;
   RCC_OscInitStruct.PLL.PLLP = RCC_PLLP_DIV2;
-  RCC_OscInitStruct.PLL.PLLQ = RCC_PLLQ_DIV2;
+  RCC_OscInitStruct.PLL.PLLQ = RCC_PLLQ_DIV4;
   RCC_OscInitStruct.PLL.PLLR = RCC_PLLR_DIV2;
   if (HAL_RCC_OscConfig(&RCC_OscInitStruct) != HAL_OK)
   {

@@ -46,6 +46,8 @@
 #define NOTE_OFFSET2_DEFAULT        12
 #define DETUNE_OSC1_DEFAULT         100
 #define DETUNE_OSC2_DEFAULT         100
+#define PHI_OSC1_DEFAULT            0
+#define PHI_OSC2_DEFAULT            0
 #define FM_MOD_INDEX1_DEFAULT       20
 #define FM_MOD_INDEX2_DEFAULT       20
 #define FM_HARMONIC1_DEFAULT        2
@@ -227,6 +229,8 @@ typedef struct {
     uint8_t note_offset2;
     uint8_t detune_osc1;
     uint8_t detune_osc2;
+    uint8_t phi_osc1;
+    uint8_t phi_osc2;
     uint8_t fm_mod_index1;
     uint8_t fm_mod_index2;
     uint8_t fm_harmonic1;

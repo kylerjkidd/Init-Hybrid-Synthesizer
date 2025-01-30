@@ -37,8 +37,6 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 
-#define ARM_MATH_CM4
-
 #include "midi.h"
 #include "note.h"
 #include "serial.h"
@@ -147,23 +145,6 @@ int main(void)
         // check for USB data in buffer
         if (sys.usb_data_present == 1) {
             Serial_Command_Handler();
-        }
-
-        // trigger synth core to respond when a key is pressed
-        if (sys.note_status_bit == 1) {
-
-            Start_Synth();
-            //Waveform_Synthesis_Handler(sys.midi_note_input, sys.midi_note_velocity);
-            //Waveform_Synthesis_Handler_mod(sys.midi_note_input, sys.midi_note_velocity);
-            //Start_Synth_DMA(sys.midi_note_input, sys.midi_note_velocity);
-        }
-
-        if (sys.note_status_bit == 0) {
-
-            Stop_Synth();
-            //Waveform_Synthesis_Handler(sys.midi_note_input, sys.midi_note_velocity);
-            //Waveform_Synthesis_Handler_mod(sys.midi_note_input, sys.midi_note_velocity);
-            //Start_Synth_DMA(sys.midi_note_input, sys.midi_note_velocity);
         }
 
     /* USER CODE END WHILE */

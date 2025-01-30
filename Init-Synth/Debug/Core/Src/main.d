@@ -38,9 +38,7 @@ Core/Src/main.o: ../Core/Src/main.c ../Core/Inc/main.h \
  ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_uart_ex.h \
  ../Core/Inc/dma.h ../Core/Inc/main.h ../Core/Inc/i2c.h ../Core/Inc/i2s.h \
  ../Core/Inc/spi.h ../Core/Inc/tim.h ../Core/Inc/usart.h \
- ../USB_Device/App/usb_device.h \
- ../Middlewares/ST/STM32_USB_Device_Library/Core/Inc/usbd_def.h \
- ../USB_Device/Target/usbd_conf.h ../Core/Inc/gpio.h ../Core/Inc/midi.h \
+ ../USB_Device/App/usb_device.h ../Core/Inc/gpio.h ../Core/Inc/midi.h \
  ../Core/Inc/note.h ../Core/Inc/serial.h ../Core/Inc/system.h \
  ../Core/Inc/synth.h
 ../Core/Inc/main.h:
@@ -89,8 +87,6 @@ Core/Src/main.o: ../Core/Src/main.c ../Core/Inc/main.h \
 ../Core/Inc/tim.h:
 ../Core/Inc/usart.h:
 ../USB_Device/App/usb_device.h:
-../Middlewares/ST/STM32_USB_Device_Library/Core/Inc/usbd_def.h:
-../USB_Device/Target/usbd_conf.h:
 ../Core/Inc/gpio.h:
 ../Core/Inc/midi.h:
 ../Core/Inc/note.h:

@@ -41,9 +41,7 @@ int Synth_Settings_Readback() {
 	// copy synth parameters into buffer
     memcpy(return_data, &synth, sizeof(Synth));
 
-    // copy remaining system settings
-    return_data[44] = sys.serial_cmd_echo;
-    return_data[45] = sys.midi_tx_pol;
+    // copy system transmit setting
     return_data[46] = sys.midi_tx_en;
 
     return_data[47] = 0xAA;
@@ -79,6 +77,8 @@ int Preset_Init(int preset_slot) {
 	    NOTE_OFFSET2_DEFAULT,
 	    DETUNE_OSC1_DEFAULT,
 	    DETUNE_OSC2_DEFAULT,
+	    PHI_OSC1_DEFAULT,
+	    PHI_OSC2_DEFAULT,
 	    FM_MOD_INDEX1_DEFAULT,
 	    FM_MOD_INDEX2_DEFAULT,
 	    FM_HARMONIC1_DEFAULT,
@@ -109,8 +109,6 @@ int Preset_Init(int preset_slot) {
 	    ENV_ATTACK_RATE_DEFAULT,
 	    ENV_RELEASE_RATE_DEFAULT,
 	    ENV_DECAY_RATE_DEFAULT,
-	    SERIAL_CMD_ECHO_DEFAULT,
-	    MIDI_TX_POL_DEFAULT,
 	    MIDI_TX_EN_DEFAULT,
 		0
 	};
@@ -182,9 +180,7 @@ int Preset_Write(int preset_slot) {
 	// copy synth parameters into buffer
     memcpy(preset_buf, &synth, sizeof(Synth));
 
-    // copy remaining system settings
-    preset_buf[44] = sys.serial_cmd_echo;
-    preset_buf[45] = sys.midi_tx_pol;
+    // copy system transmit setting
     preset_buf[46] = sys.midi_tx_en;
 
     checksum = XOR_Checksum(preset_buf, 48);
@@ -239,8 +235,6 @@ int Preset_Read(int preset_slot) {
 
     // copy buffer data into synth parameters and system structures
     memcpy(&synth, preset_buf, sizeof(Synth));
-    sys.serial_cmd_echo = preset_buf[44];
-    sys.midi_tx_pol = preset_buf[45];
     sys.midi_tx_en = preset_buf[46];
 
     return 0;

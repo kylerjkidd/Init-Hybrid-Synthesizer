@@ -41,13 +41,13 @@ void System_Reset_Initialize(){
 
     // firmware version
     sys.major_version = 9;
-    sys.minor_version = 2;
-    sys.revision      = 1;
+    sys.minor_version = 3;
+    sys.revision      = 0;
 
 	// system controls
-	sys.serial_cmd_echo = 0;
-	sys.midi_tx_pol = 0;
-	sys.midi_tx_en = 0;
+	sys.serial_cmd_echo = SERIAL_CMD_ECHO_DEFAULT;
+	sys.midi_tx_pol     = MIDI_TX_POL_DEFAULT;
+	sys.midi_tx_en      = MIDI_TX_EN_DEFAULT;
 	sys.value_returned = 0;
 	sys.green_led_state = 0;
 	sys.red_led_state = 0;
@@ -72,7 +72,7 @@ void System_Reset_Initialize(){
 
     // midi variables
     sys.midi_channel = 0;
-	sys.note_status_bit = 0;
+    sys.dma_status_bit = 0;
 	sys.midi_note_input = 0;
 	sys.midi_note_velocity = 0;
 
@@ -202,6 +202,7 @@ void Command_Blink_Status_LED(int error_check){
 
 	HAL_TIM_Base_Start_IT(&htim6); // start LED timer
 
+	return;
 }
 
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim){

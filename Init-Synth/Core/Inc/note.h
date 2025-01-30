@@ -26,49 +26,28 @@
 #ifndef INC_NOTE_H_
 #define INC_NOTE_H_
 
-#define SAMPLE_RATE 32000 // Number of samples per second
-#define SINE_FREQ 440
-#define BUFFER_SIZE 256*2  // Must be a power of 2 for efficient DMA
-#define MAX_AMPLITUDE   32767   // For 16-bit DAC
-#define PHASE_MAX 0xFFFFFFFF // 32-bit phase accumulator
-//#define PI 3.14159265359f
+#define SAMPLE_RATE     32000 // Number of samples per second
+#define BUFFER_SIZE     256*2  // Must be a power of 2 for efficient DMA
+#define MAX_AMPLITUDE   32767 * 0.98  // For 16-bit DAC
 
-#define LUT_SIZE        1024    // Size of lookup table (power of 2 recommended)
-#define LUT_MASK        (LUT_SIZE - 1)  // For fast modulo
-#define PHASE_TO_LUT    ((float)LUT_SIZE / (2.0f * PI))  // Phase to LUT index conversion
-
-#define TAU (2.0 * M_PI)
-#define NUM_NOTES 108 // Number of keys on a piano
-#define A4_FREQ 440.0 // Frequency of A4 (in Hz)
+#define NUM_NOTES       108 // Number of keys on a piano
+#define A4_FREQ         440.0 // Frequency of A4 (in Hz)
 
 // ===========================================================================================================
 // waveform synthesis struct declaration
 
 typedef struct {
-
-    // serial check flags
-    int midi_check_needed;
-    int usb_check_needed;
-
-    // duty cycle
-    float duty1;
-    float duty2;
-
-    // modulation index
-    float mod_index1;
-    float mod_index2;
-
-    // modulation ratio
-    float mod_ratio1;
-    float mod_ratio2;
-
-    // oscillator frequency
-    float freq1;
-    float freq2;
-
+    int type;           // waveform type
+    float frequency;    // Hz
+    float duty;         // duty cycle for PWM
+    float phi_offset;   // phase offset (radian)
+    float mod_index;    // modulation index
+    float mod_ratio;    // modulation ratio
+    float phase_accu;   // accumulated phase (not wrapped)
 } Oscillator;
 
 extern Oscillator osc;
+//extern WaveformParams params;
 
 // ===========================================================================================================
 // function definitions
@@ -76,11 +55,16 @@ extern Oscillator osc;
 float Calculate_Frequency(float note_number);
 float Calculate_Modulation_Index(int intensity);
 float Calculate_Modulation_Ratio(int ratio);
+float Calculate_Degrees_to_Radian(int degrees);
 
-void Generate_Sine_Samples(void);
+void Set_Waveform_Parameters(Oscillator *osc, int type, float freq, float duty, float phi, float mod_index, float mod_ratio);
+int16_t Generate_Sample(Oscillator *osc, float phase);
+void Fill_Buffer(uint16_t *i2s_buffer, uint32_t buffer_size, Oscillator *L_osc, Oscillator *R_osc);
 
-void Generate_Buffer(uint16_t* buffer);
+void Start_Synth();
+//void Stop_Synth();
 
-
+void HAL_I2S_TxCpltCallback(I2S_HandleTypeDef *hi2s);
+void HAL_I2S_TxHalfCpltCallback(I2S_HandleTypeDef *hi2s);
 
 #endif /* INC_NOTE_H_ */

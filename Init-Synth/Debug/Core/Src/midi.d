@@ -1,5 +1,5 @@
-Core/Src/midi.o: ../Core/Src/midi.c ../Core/Inc/usart.h \
- ../Core/Inc/main.h ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal.h \
+Core/Src/midi.o: ../Core/Src/midi.c ../Core/Inc/dma.h ../Core/Inc/main.h \
+ ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal.h \
  ../Core/Inc/stm32g4xx_hal_conf.h \
  ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_rcc.h \
  ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_def.h \
@@ -36,8 +36,9 @@ Core/Src/midi.o: ../Core/Src/midi.c ../Core/Inc/usart.h \
  ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_tim_ex.h \
  ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_uart.h \
  ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_uart_ex.h \
+ ../Core/Inc/i2s.h ../Core/Inc/usart.h ../Core/Inc/note.h \
  ../Core/Inc/midi.h ../Core/Inc/serial.h ../Core/Inc/system.h
-../Core/Inc/usart.h:
+../Core/Inc/dma.h:
 ../Core/Inc/main.h:
 ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal.h:
 ../Core/Inc/stm32g4xx_hal_conf.h:
@@ -76,6 +77,9 @@ Core/Src/midi.o: ../Core/Src/midi.c ../Core/Inc/usart.h \
 ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_tim_ex.h:
 ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_uart.h:
 ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_uart_ex.h:
+../Core/Inc/i2s.h:
+../Core/Inc/usart.h:
+../Core/Inc/note.h:
 ../Core/Inc/midi.h:
 ../Core/Inc/serial.h:
 ../Core/Inc/system.h:

@@ -77,7 +77,7 @@ typedef enum {
 // default values for system settings
 #define SERIAL_CMD_ECHO_DEFAULT     0
 #define MIDI_TX_POL_DEFAULT         0
-#define MIDI_TX_EN_DEFAULT          0
+#define MIDI_TX_EN_DEFAULT          1
 
 // ===========================================================================================================
 // system parameters struct declaration
@@ -117,7 +117,7 @@ typedef struct {
 
 	// midi variables
 	int midi_channel;
-	int note_status_bit;
+	int dma_status_bit;
 	int midi_note_input;
 	int midi_note_velocity;
 

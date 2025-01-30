@@ -144,6 +144,8 @@ int Synth_Initialize_Preset() {
     synth.note_offset2        = NOTE_OFFSET2_DEFAULT;
     synth.detune_osc1         = DETUNE_OSC1_DEFAULT;
     synth.detune_osc2         = DETUNE_OSC2_DEFAULT;
+    synth.phi_osc1            = PHI_OSC1_DEFAULT;
+    synth.phi_osc2            = PHI_OSC2_DEFAULT;
     synth.fm_mod_index1       = FM_MOD_INDEX1_DEFAULT;
     synth.fm_mod_index2       = FM_MOD_INDEX2_DEFAULT;
     synth.fm_harmonic1        = FM_HARMONIC1_DEFAULT;

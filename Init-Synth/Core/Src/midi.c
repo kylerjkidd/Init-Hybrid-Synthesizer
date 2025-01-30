@@ -22,10 +22,13 @@
  ******************************************************************************
  */
 
+#include "dma.h"
+#include "i2s.h"
 #include "stdint.h"
 #include "string.h"
 #include "usart.h"
 
+#include "note.h"
 #include "midi.h"
 #include "serial.h"
 #include "system.h"
@@ -54,26 +57,30 @@ void MIDI_Decode_Handler() {
     status_byte = (0xF0 & status_byte); // mask out MIDI channel byte
 
     if (status_byte == 0x80) {
-        sys.note_status_bit    = 0; // note off
+        sys.dma_status_bit    = 0; // reset initialization flag
+
         sys.midi_note_input    = data_byte1;
         sys.midi_note_velocity = data_byte2;
+
+        HAL_I2S_DMAStop(&hi2s2);
 
         sys.gate = 0;
         Gate_Control();
         error_check = 0;
     } else if (status_byte == 0x90) {
-        sys.note_status_bit    = 1; // note on
+
         sys.midi_note_input    = data_byte1;
         sys.midi_note_velocity = data_byte2;
+
+        Start_Synth();
 
         sys.gate = 1;
         Gate_Control();
         error_check = 0;
-    } else {
-        sys.note_status_bit = 0; // invalid status command
     }
 
     Command_Blink_Status_LED(error_check); // report error status
+    Command_Response_Handler(error_check, status_byte, data_byte1, data_byte2); // send response over serial bus
 
     sys.temp_buf_index = 0;
     memset(sys.midi_buf, '\0', 3); // clear buffer of old data
@@ -88,6 +95,7 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart) {
     // check for reset command input
     if (sys.temp_buf[0] == 'R') {
         sys.midi_data_present = 1; // set flag
+        sys.temp_buf_index = 0;
     }
 
     // increment the buffer index
@@ -99,5 +107,6 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart) {
     // reset interrupt for next byte
     HAL_UART_Receive_IT(&huart2, sys.temp_buf, 1);
 
+    return;
 }
 

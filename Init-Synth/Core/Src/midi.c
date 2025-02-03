@@ -33,13 +33,24 @@
 #include "serial.h"
 #include "system.h"
 
+struct {
+    uint32_t uart_interrupts;
+    uint32_t complete_messages;
+    uint32_t decoded_messages;
+    uint32_t error_messages;
+} debug_counts = {0};
+
 void MIDI_Decode_Handler() {
+
+    debug_counts.decoded_messages++;
 
     int error_check = 1;
 
     int status_byte = sys.midi_buf[0];
     int data_byte1  = sys.midi_buf[1];
     int data_byte2  = sys.midi_buf[2];
+
+    sys.midi_data_present = 0; // reset interrupt flag
 
     // check if the status byte is 7-bit ASCII (a system level command)
     if (status_byte < 0x80) {
@@ -52,12 +63,12 @@ void MIDI_Decode_Handler() {
         return;
     }
 
-    sys.midi_data_present = 0; // reset interrupt flag
+    //sys.midi_data_present = 0; // reset interrupt flag
 
     status_byte = (0xF0 & status_byte); // mask out MIDI channel byte
 
     if (status_byte == 0x80) {
-        sys.dma_status_bit    = 0; // reset initialization flag
+        sys.dma_status_bit     = 0; // reset initialization flag
 
         sys.midi_note_input    = data_byte1;
         sys.midi_note_velocity = data_byte2;
@@ -90,6 +101,8 @@ void MIDI_Decode_Handler() {
 
 void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart) {
 
+    debug_counts.uart_interrupts++;
+
     sys.midi_buf[sys.temp_buf_index] = sys.temp_buf[0]; // store the received byte into midi_buf
 
     // check for reset command input
@@ -99,13 +112,21 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart) {
     }
 
     // increment the buffer index
-    if (++sys.temp_buf_index >= 3) {
+    ++sys.temp_buf_index;
+
+    if (sys.temp_buf_index >= 3) {
         sys.temp_buf_index = 0; // reset index after storing 3 bytes (to start a new group)
         sys.midi_data_present = 1; // set flag to indicate a complete command has been entered
+
+        debug_counts.complete_messages++;
+
     }
 
     // reset interrupt for next byte
     HAL_UART_Receive_IT(&huart2, sys.temp_buf, 1);
+
+    // reset interrupt for next byte
+    //HAL_UART_Receive_IT(&huart2, sys.temp_buf, 1);
 
     return;
 }

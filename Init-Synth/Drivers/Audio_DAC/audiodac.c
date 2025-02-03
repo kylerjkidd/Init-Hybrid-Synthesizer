@@ -57,11 +57,13 @@ void DAC_Register_Init() {
     DAC_Register_Write(DAC_REG_ATTEN_L, 0x3E); // left channel digital attenuator -1dB
     DAC_Register_Write(DAC_REG_ATTEN_R, 0x3E); // right channel digital attenuator -1dB
 
-    DAC_Register_Write(DAC_REG_DEMP_DGC, 0x00); // de-emphasis filter off, DAC format I2S, no digital gain, over sampling enabled
+    DAC_Register_Write(DAC_REG_DEMP_DGC, 0x01); // de-emphasis filter off, DAC format I2S, no digital gain, over sampling enabled
 
     DAC_Register_Write(DAC_REG_DAC_PWR, 0xE0); // power on bias circuitry and left/right DAC and filter
 
-    DAC_Register_Write(DAC_REG_SAMPLE_RATE, 0x01); // zero cross detection enable
+    DAC_Register_Write(DAC_REG_SAMPLE_RATE, 0x21); // sample rate set to 32kHz, zero cross detection enable
+
+    //DAC_Register_Write(DAC_REG_SAMPLE_RATE, 0x01); // zero cross detection enable
 
     DAC_Register_Write(DAC_REG_HPA_DETECT, 0x03); // analog left/right mixer power on
 

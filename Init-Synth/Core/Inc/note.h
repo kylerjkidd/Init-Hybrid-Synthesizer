@@ -33,6 +33,8 @@
 #define NUM_NOTES       108 // Number of keys on a piano
 #define A4_FREQ         440.0 // Frequency of A4 (in Hz)
 
+#define INV_TWO_PI (1.0f / (2.0f * M_PI))
+
 // ===========================================================================================================
 // waveform synthesis struct declaration
 
@@ -43,7 +45,9 @@ typedef struct {
     float phi_offset;   // phase offset (radian)
     float mod_index;    // modulation index
     float mod_ratio;    // modulation ratio
-    float phase_accu;   // accumulated phase (not wrapped)
+    uint32_t phase_accu;   // accumulated phase (not wrapped)
+    uint32_t phase_increment;
+    //float phase_accu;   // accumulated phase (not wrapped)
 } Oscillator;
 
 extern Oscillator osc;
@@ -53,12 +57,13 @@ extern Oscillator osc;
 // function definitions
 
 float Calculate_Frequency(float note_number);
+float Calculate_Degrees_to_Radian(int degrees);
 float Calculate_Modulation_Index(int intensity);
 float Calculate_Modulation_Ratio(int ratio);
-float Calculate_Degrees_to_Radian(int degrees);
 
 void Set_Waveform_Parameters(Oscillator *osc, int type, float freq, float duty, float phi, float mod_index, float mod_ratio);
-int16_t Generate_Sample(Oscillator *osc, float phase);
+int16_t Generate_Sample(Oscillator *osc, uint32_t phase);
+//int16_t Generate_Sample(Oscillator *osc, float phase);
 void Fill_Buffer(uint16_t *i2s_buffer, uint32_t buffer_size, Oscillator *L_osc, Oscillator *R_osc);
 
 void Start_Synth();

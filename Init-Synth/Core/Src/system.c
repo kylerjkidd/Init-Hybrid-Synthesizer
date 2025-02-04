@@ -88,8 +88,6 @@ void System_Reset_Initialize(){
 
 	HAL_GPIO_WritePin(GPIOB, GPIO_PIN_14, SET); // enable analog power supply
 
-	//DAC_Register_Init();
-
 	GPIO_Register_Init();
 
 	Write_Protect_Control();

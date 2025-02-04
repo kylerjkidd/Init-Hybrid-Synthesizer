@@ -28,6 +28,7 @@
 #include "stdint.h"
 #include "stdbool.h"
 
+#include "audiodac.h"
 #include "midi.h"
 #include "note.h"
 #include "serial.h"
@@ -94,13 +95,12 @@ float Calculate_Modulation_Ratio(int ratio) {
 void Set_Waveform_Parameters(Oscillator *osc, int type, float freq, float duty, float phi, float mod_index, float mod_ratio) {
 
     osc->type       = type;
+    osc->amplitude  = 0;
     osc->frequency  = freq;
     osc->duty       = duty;
     osc->phi_offset = phi;
     osc->mod_index  = mod_index;
     osc->mod_ratio  = mod_ratio;
-    //osc->phase_accu = 10000.0;
-    //osc->phase_accu = 0.0f;  // reset to zero phase
     osc->phase_accu = 0;
 
     return;
@@ -110,10 +110,12 @@ void Set_Waveform_Parameters(Oscillator *osc, int type, float freq, float duty, 
 #define MAX_PHASE 0x80000000  // Directly specify the value
 #define PHASE_TO_FLOAT (2.0f * M_PI / (float)MAX_PHASE)
 
+// generate individual samples according to the phase and waveform parameters
 int16_t Generate_Sample(Oscillator *osc, uint32_t phase) {
+
     float sample = 0.0f;
 
-    // Apply phase shift in the integer domain
+    // apply phase shift in the integer domain
     uint32_t shifted_phase;
     if (osc->phi_offset != 0.0f) {
         uint32_t offset = (uint32_t)((osc->phi_offset / (2.0f * M_PI)) * MAX_PHASE);
@@ -122,7 +124,7 @@ int16_t Generate_Sample(Oscillator *osc, uint32_t phase) {
         shifted_phase = phase;
     }
 
-    // For non-sine waveforms, we can work directly with the phase ratio
+    // for non-sine waveforms, synthesis works directly with the phase ratio
     float phase_ratio = (float)shifted_phase / (float)MAX_PHASE;
 
     switch (osc->type) {
@@ -131,12 +133,11 @@ int16_t Generate_Sample(Oscillator *osc, uint32_t phase) {
             break;
 
         case 1: // sine wave
-            // For sine, we need the angular phase
+            // sine function needs the angular phase
             sample = sinf((float)shifted_phase * PHASE_TO_FLOAT);
             break;
 
         case 2: // PWM
-            //sample = (phase_ratio < osc->duty) ? 1.0f : -1.0f;
             sample = (fmodf(phase_ratio, 1.0f) < osc->duty) ? 1.0f : -1.0f;
             break;
 
@@ -149,79 +150,43 @@ int16_t Generate_Sample(Oscillator *osc, uint32_t phase) {
             break;
     }
 
-    return (int16_t)(sample * MAX_AMPLITUDE);
+    return (int16_t)(sample * MAX_AMPLITUDE * osc->amplitude);
 }
 
-// function to generate a single sample
-////int16_t Generate_Sample(Oscillator *osc, float phase) {
-//int16_t Generate_Sample(Oscillator *osc, uint32_t phase) {
-//
-//    float sample = 0.0f;
-//
-//    float float_phase = (float)phase * PHASE_TO_FLOAT;
-//    float phase_shifted = float_phase + osc->phi_offset;
-//
-//    //float phase_shifted = phase + osc->phi_offset;
-//    float wrapped_phase = fmodf(phase_shifted, 2.0f * M_PI);
-//    float normalized_phase = wrapped_phase * INV_TWO_PI;
-//
-//    switch (osc->type) {
-//        case 0:
-//            sample = 0;
-//            break;
-//
-//        case 1: // sine wave
-//            sample = sinf(wrapped_phase);
-//            break;
-//
-//        case 2: // PWM with adjustable duty cycle
-//            sample = (wrapped_phase < (2.0f * M_PI * osc->duty)) ? 1.0f : -1.0f;
-//            break;
-//
-//        case 3: // triangle wave
-//            sample = 2.0f * fabsf(2.0f * (normalized_phase - floorf(normalized_phase + 0.5f))) - 1.0f;
-//            break;
-//
-//        case 4: // sawtooth wave
-//            sample = 2.0f * (normalized_phase - floorf(normalized_phase + 0.5f));
-//            break;
-//    }
-//
-//    // convert to 16-bit integer
-//    return (int16_t)(sample * MAX_AMPLITUDE);
-//}
-
 // load DMA buffer with audio samples
-void Fill_Buffer(uint16_t *i2s_buffer, uint32_t buffer_size, Oscillator *L_osc, Oscillator *R_osc) {
+void Fill_Buffer(uint16_t *i2s_buffer, Oscillator *L_osc, Oscillator *R_osc) {
+
+    static float ramp_increment = 1.0f / (BUFFER_SIZE * 4); // ramp up over 4 buffer fills
+    static float ramp_decrement = 1.0f / (BUFFER_SIZE * 2); // ramp down over 2 buffer fills
 
     // start from last accumulated phases
-    //float L_phase = L_osc->phase_accu;
-    //float R_phase = R_osc->phase_accu;
     uint32_t L_phase = L_osc->phase_accu;
     uint32_t R_phase = R_osc->phase_accu;
 
     // calculate phase increment per cycle
-//    float L_phase_increment = 2.0f * M_PI * L_osc->frequency / SAMPLE_RATE;
-//    float R_phase_increment = 2.0f * M_PI * R_osc->frequency / SAMPLE_RATE;
-    //uint32_t L_phase_increment = Calculate_Phase_Increment(L_osc->frequency);
-    //uint32_t R_phase_increment = Calculate_Phase_Increment(R_osc->frequency);
-
     uint32_t L_phase_increment = (uint32_t)((L_osc->frequency * MAX_PHASE) / SAMPLE_RATE);
     uint32_t R_phase_increment = (uint32_t)((R_osc->frequency * MAX_PHASE) / SAMPLE_RATE);
 
-    for (int i = 0; i < buffer_size/2; i++)
+    for (int i = 0; i < BUFFER_SIZE/2; i++)
     {
 
-        // add phase increment
-        L_phase += L_phase_increment;
-        R_phase += R_phase_increment;
+        if(sys.dma_status_bit == 1){
+            // gradually ramp amplitude up on new note input
+            L_osc->amplitude = fminf(L_osc->amplitude + ramp_increment, 1.0f);
+            R_osc->amplitude = fminf(R_osc->amplitude + ramp_increment, 1.0f);
+        }
+        else {
+            // begin to fade out on note release
+            L_osc->amplitude = fmaxf(L_osc->amplitude - ramp_decrement, 0.0f);
+            R_osc->amplitude = fmaxf(R_osc->amplitude - ramp_decrement, 0.0f);
+        }
 
         int16_t left_sample  = Generate_Sample(L_osc, L_phase);
         int16_t right_sample = Generate_Sample(R_osc, R_phase);
 
-        // add phase increment with wraparound
-        //L_phase += L_phase_increment;
-        //R_phase += R_phase_increment;
+        // add phase increment
+        L_phase += L_phase_increment;
+        R_phase += R_phase_increment;
 
         // load samples into buffer
         i2s_buffer[i*2]     = left_sample;
@@ -230,8 +195,6 @@ void Fill_Buffer(uint16_t *i2s_buffer, uint32_t buffer_size, Oscillator *L_osc, 
     }
 
     // store the accumulated phases for the next buffer
-    //L_osc->phase_accu = fmodf(L_phase, 2.0f * M_PI);
-    //R_osc->phase_accu = fmodf(R_phase, 2.0f * M_PI);
     L_osc->phase_accu = L_phase;
     R_osc->phase_accu = R_phase;
 
@@ -269,8 +232,8 @@ void Start_Synth() {
         Set_Waveform_Parameters(&DAC_R, synth.oscillator2, freq2, duty2, phase2, mod_index2, mod_ratio2);
 
         // initialize the buffer
-        Fill_Buffer((uint16_t*)&audio_buffer[0], BUFFER_SIZE, &DAC_L, &DAC_R);
-        Fill_Buffer((uint16_t*)&audio_buffer[BUFFER_SIZE], BUFFER_SIZE, &DAC_L, &DAC_R);
+        Fill_Buffer((uint16_t*)&audio_buffer[0],           &DAC_L, &DAC_R);
+        Fill_Buffer((uint16_t*)&audio_buffer[BUFFER_SIZE], &DAC_L, &DAC_R);
 
         sys.dma_status_bit = 1;
 
@@ -281,11 +244,29 @@ void Start_Synth() {
     return;
 }
 
+void Stop_Synth() {
+
+    // clear status bit to begin fade-out
+    sys.dma_status_bit = 0;
+
+    // wait for two buffers to complete playing
+    HAL_Delay(BUFFER_SIZE * 2 / 32);  // assuming 32kHz sample rate
+
+    HAL_I2S_DMAStop(&hi2s2);
+
+    // Clear the buffer
+    for(int i = 0; i < BUFFER_SIZE * 2; i++) {
+        audio_buffer[i] = 0;
+    }
+
+    return;
+}
+
 // DMA complete transfer callback
 void HAL_I2S_TxCpltCallback(I2S_HandleTypeDef *hi2s) {
 
     // fill first half of buffer
-    Fill_Buffer((uint16_t*)&audio_buffer[0], BUFFER_SIZE, &DAC_L, &DAC_R);
+    Fill_Buffer((uint16_t*)&audio_buffer[0], &DAC_L, &DAC_R);
 
     return;
 }
@@ -294,7 +275,7 @@ void HAL_I2S_TxCpltCallback(I2S_HandleTypeDef *hi2s) {
 void HAL_I2S_TxHalfCpltCallback(I2S_HandleTypeDef *hi2s) {
 
     // fill second half of buffer
-    Fill_Buffer((uint16_t*)&audio_buffer[BUFFER_SIZE], BUFFER_SIZE, &DAC_L, &DAC_R);
+    Fill_Buffer((uint16_t*)&audio_buffer[BUFFER_SIZE], &DAC_L, &DAC_R);
 
     return;
 }

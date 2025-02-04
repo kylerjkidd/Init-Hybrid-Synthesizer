@@ -68,12 +68,14 @@ void MIDI_Decode_Handler() {
     status_byte = (0xF0 & status_byte); // mask out MIDI channel byte
 
     if (status_byte == 0x80) {
-        sys.dma_status_bit     = 0; // reset initialization flag
+        //sys.dma_status_bit     = 0; // reset initialization flag
 
-        sys.midi_note_input    = data_byte1;
-        sys.midi_note_velocity = data_byte2;
+        //sys.midi_note_input    = data_byte1;
+        //sys.midi_note_velocity = data_byte2;
 
-        HAL_I2S_DMAStop(&hi2s2);
+        //HAL_I2S_DMAStop(&hi2s2);
+
+        Stop_Synth();
 
         sys.gate = 0;
         Gate_Control();

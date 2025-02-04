@@ -28,7 +28,7 @@
 
 #define SAMPLE_RATE     32000 // Number of samples per second
 #define BUFFER_SIZE     256*2  // Must be a power of 2 for efficient DMA
-#define MAX_AMPLITUDE   32767 * 0.98  // For 16-bit DAC
+#define MAX_AMPLITUDE   32767 * 0.98f  // For 16-bit DAC
 
 #define NUM_NOTES       108 // Number of keys on a piano
 #define A4_FREQ         440.0 // Frequency of A4 (in Hz)
@@ -40,14 +40,13 @@
 
 typedef struct {
     int type;           // waveform type
+    float amplitude;    // signal amplitude
     float frequency;    // Hz
     float duty;         // duty cycle for PWM
     float phi_offset;   // phase offset (radian)
     float mod_index;    // modulation index
     float mod_ratio;    // modulation ratio
     uint32_t phase_accu;   // accumulated phase (not wrapped)
-    uint32_t phase_increment;
-    //float phase_accu;   // accumulated phase (not wrapped)
 } Oscillator;
 
 extern Oscillator osc;
@@ -63,11 +62,10 @@ float Calculate_Modulation_Ratio(int ratio);
 
 void Set_Waveform_Parameters(Oscillator *osc, int type, float freq, float duty, float phi, float mod_index, float mod_ratio);
 int16_t Generate_Sample(Oscillator *osc, uint32_t phase);
-//int16_t Generate_Sample(Oscillator *osc, float phase);
-void Fill_Buffer(uint16_t *i2s_buffer, uint32_t buffer_size, Oscillator *L_osc, Oscillator *R_osc);
+void Fill_Buffer(uint16_t *i2s_buffer, Oscillator *L_osc, Oscillator *R_osc);
 
 void Start_Synth();
-//void Stop_Synth();
+void Stop_Synth();
 
 void HAL_I2S_TxCpltCallback(I2S_HandleTypeDef *hi2s);
 void HAL_I2S_TxHalfCpltCallback(I2S_HandleTypeDef *hi2s);

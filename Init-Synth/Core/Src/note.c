@@ -95,18 +95,17 @@ float Calculate_Modulation_Ratio(int ratio) {
 }
 
 // initialize waveform parameters
-void Set_Waveform_Parameters(Oscillator *osc, int type, float freq, float duty, float phi, float mod_index, float mod_ratio, int fm_enable) {
+void Set_Waveform_Parameters(Oscillator *osc, int type, float freq, float duty, uint32_t phi, float mod_index, float mod_ratio, int fm_enable) {
 
     osc->type       = type;
     osc->amplitude  = 0;
     osc->frequency  = freq;
     osc->duty       = duty;
-    osc->phi_offset = phi;
-    osc->phase_accu = 0;
+    osc->phase_accu = 0 + phi; // initialize with phase offset
 
     osc->mod_index  = mod_index;
     osc->mod_ratio  = mod_ratio;
-    osc->fm_enable = fm_enable;
+    osc->fm_enable  = fm_enable;
     osc->mod_phase_accu = 0;
 
     // calculate modulator frequency based on carrier frequency and modulation ratio
@@ -124,40 +123,31 @@ int16_t Generate_Sample(Oscillator *osc, uint32_t phase) {
 
     float sample = 0.0f;
     float fm_phase = 0.0f;
-    //float phase_ratio;
+    float phase_ratio;
 
-    // apply phase shift in the integer domain
-    uint32_t shifted_phase;
+    if (osc->fm_enable) {
+        float mod_phase = (float)osc->mod_phase_accu * PHASE_TO_FLOAT;
+        float modulator = sinf(mod_phase);
 
-    if (osc->phi_offset != 0.0f) {
-        uint32_t offset = (uint32_t)((osc->phi_offset / (2.0f * M_PI)) * MAX_PHASE);
-        shifted_phase = phase + offset;
+        fm_phase = (float)phase * PHASE_TO_FLOAT;
+        fm_phase += osc->mod_index * modulator;
+
+        osc->mod_phase_accu += (uint32_t)((osc->mod_frequency * MAX_PHASE) / SAMPLE_RATE);
+
+        // use FM phase for all waveforms
+        phase_ratio = fmodf(fm_phase / (2.0f * M_PI), 1.0f);
     } else {
-        shifted_phase = phase;
+        fm_phase = (float)phase * PHASE_TO_FLOAT;
+        phase_ratio = (float)phase / (float)MAX_PHASE;
+        //phase_ratio = fmodf((float)shifted_phase / (float)MAX_PHASE, 1.0f);
     }
 
-//    if (osc->fm_enable) {
-//        float mod_phase = (float)osc->mod_phase_accu * PHASE_TO_FLOAT;
-//        float modulator = sinf(mod_phase);
-//
-//        fm_phase = (float)shifted_phase * PHASE_TO_FLOAT;
-//        fm_phase += osc->mod_index * modulator;
-//
-//        osc->mod_phase_accu += (uint32_t)((osc->mod_frequency * MAX_PHASE) / SAMPLE_RATE);
-//
-//        // Use FM phase for all waveforms
-//        phase_ratio = fmodf(fm_phase / (2.0f * M_PI), 1.0f);
-//    } else {
-//        fm_phase = (float)shifted_phase * PHASE_TO_FLOAT;
-//        phase_ratio = fmodf((float)shifted_phase / (float)MAX_PHASE, 1.0f);
-//    }
+    //fm_phase = (float)shifted_phase * PHASE_TO_FLOAT;
 
-    fm_phase = (float)shifted_phase * PHASE_TO_FLOAT;
+    //float phase_ratio = (float)shifted_phase / (float)MAX_PHASE;
+    //float phase_ratio = fmodf((float)shifted_phase * PHASE_TO_FLOAT / (2.0f * M_PI), 1.0f);
 
     // for non-sine waveforms, synthesis works directly with the phase ratio
-
-    float phase_ratio = (float)shifted_phase / (float)MAX_PHASE;
-    //float phase_ratio = fmodf((float)shifted_phase * PHASE_TO_FLOAT / (2.0f * M_PI), 1.0f);
 
     switch (osc->type) {
         case 0: // oscillator disabled
@@ -244,30 +234,37 @@ void Start_Synth() {
             max_amplitude = MAX_COUNTS;
         }
 
+        // oscillator semitone offset (-12 to +12 steps)
         int offset1 = (synth.note_offset1 - 12);
         int offset2 = (synth.note_offset2 - 12);
 
+        // oscillator detune (-100 to +100 cents)
         float detune1 = ((float) synth.detune_osc1 - 100) / 100;
         float detune2 = ((float) synth.detune_osc2 - 100) / 100;
 
+        // PWM duty cycle (1-100%)
         float duty1 = ((float) synth.duty_cycle1 + 1) / 100;
         float duty2 = ((float) synth.duty_cycle2 + 1) / 100;
 
-        float phase1 = Calculate_Degrees_to_Radian(synth.phi_osc1);
-        float phase2 = Calculate_Degrees_to_Radian(synth.phi_osc2);
+        // phase offset (-90 to +90 degrees)
+        uint32_t phi1 = (uint32_t)((synth.phi_osc1 * M_PI / 180.0f) * MAX_PHASE / (2.0f * M_PI));
+        uint32_t phi2 = (uint32_t)((synth.phi_osc2 * M_PI / 180.0f) * MAX_PHASE / (2.0f * M_PI));
 
+        // FM modulation index (intensity)
         float mod_index1 = Calculate_Modulation_Index(synth.fm_mod_index1);
         float mod_index2 = Calculate_Modulation_Index(synth.fm_mod_index2);
 
+        // FM carrier/modulator frequency ratio
         float mod_ratio1 = Calculate_Modulation_Ratio(synth.fm_harmonic1);
         float mod_ratio2 = Calculate_Modulation_Ratio(synth.fm_harmonic2);
 
+        // oscillator frequency (Hz)
         float freq1 = Calculate_Frequency(sys.midi_note_input + offset1 + detune1);
         float freq2 = Calculate_Frequency(sys.midi_note_input + offset2 + detune2);
 
         // initialize both channel parameters
-        Set_Waveform_Parameters(&DAC_L, synth.oscillator1, freq1, duty1, phase1, mod_index1, mod_ratio1, synth.fm1_enable);
-        Set_Waveform_Parameters(&DAC_R, synth.oscillator2, freq2, duty2, phase2, mod_index2, mod_ratio2, synth.fm1_enable);
+        Set_Waveform_Parameters(&DAC_L, synth.oscillator1, freq1, duty1, phi1, mod_index1, mod_ratio1, synth.fm1_enable);
+        Set_Waveform_Parameters(&DAC_R, synth.oscillator2, freq2, duty2, phi2, mod_index2, mod_ratio2, synth.fm2_enable);
 
         // initialize the buffer
         Fill_Buffer((uint16_t*)&audio_buffer[0],           &DAC_L, &DAC_R);

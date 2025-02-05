@@ -43,7 +43,6 @@ typedef struct {
     float amplitude;         // signal amplitude
     float frequency;         // fundamental frequency in Hz
     float duty;              // duty cycle for PWM
-    float phi_offset;        // phase offset (radian)
     float mod_index;         // modulation index (intensity of FM)
     float mod_ratio;         // carrier/modulator frequency ratio
     uint32_t phase_accu;     // accumulated phase for carrier waveform
@@ -66,7 +65,8 @@ float Calculate_Degrees_to_Radian(int degrees);
 float Calculate_Modulation_Index(int intensity);
 float Calculate_Modulation_Ratio(int ratio);
 
-void Set_Waveform_Parameters(Oscillator *osc, int type, float freq, float duty, float phi, float mod_index, float mod_ratio, int fm_enable);
+//void Set_Waveform_Parameters(Oscillator *osc, int type, float freq, float duty, float phi, float mod_index, float mod_ratio, int fm_enable);
+void Set_Waveform_Parameters(Oscillator *osc, int type, float freq, float duty, uint32_t phi, float mod_index, float mod_ratio, int fm_enable);
 int16_t Generate_Sample(Oscillator *osc, uint32_t phase);
 void Fill_Buffer(uint16_t *i2s_buffer, Oscillator *L_osc, Oscillator *R_osc);
 

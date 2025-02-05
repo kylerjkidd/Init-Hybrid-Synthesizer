@@ -1028,7 +1028,7 @@ int Oscillator_1_Command_Handler(int address, int data) {
             return error_check;
         case '6': // phase offset for waveform (-90 to +90 degrees)
 
-            error_check = Command_Error_Check(MAX_RANGE_CHECK, data, 179);
+            error_check = Command_Error_Check(MAX_RANGE_CHECK, data, 180);
 
             if (error_check == 0) {
                 synth.phi_osc1 = data;
@@ -1037,7 +1037,7 @@ int Oscillator_1_Command_Handler(int address, int data) {
             return error_check;
         case '7': // read back setting value
 
-            error_check = Command_Error_Check(NUMBER_CHECK, data, 5);
+            error_check = Command_Error_Check(NUMBER_CHECK, data, 6);
 
             if (error_check == 0) {
                 Oscillator_1_Value_Query(data);
@@ -1151,7 +1151,7 @@ int Oscillator_2_Command_Handler(int address, int data) {
             return error_check;
         case '6': // phase offset for waveform (-90 to +90 degrees)
 
-            error_check = Command_Error_Check(MAX_RANGE_CHECK, data, 179);
+            error_check = Command_Error_Check(MAX_RANGE_CHECK, data, 180);
 
             if (error_check == 0) {
                 synth.phi_osc2 = data;
@@ -1160,7 +1160,7 @@ int Oscillator_2_Command_Handler(int address, int data) {
             return error_check;
         case '7': // read back setting value
 
-            error_check = Command_Error_Check(NUMBER_CHECK, data, 5);
+            error_check = Command_Error_Check(NUMBER_CHECK, data, 6);
 
             if (error_check == 0) {
                 Oscillator_2_Value_Query(data);

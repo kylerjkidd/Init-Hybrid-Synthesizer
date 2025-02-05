@@ -46,8 +46,8 @@
 #define NOTE_OFFSET2_DEFAULT        12
 #define DETUNE_OSC1_DEFAULT         100
 #define DETUNE_OSC2_DEFAULT         100
-#define PHI_OSC1_DEFAULT            89
-#define PHI_OSC2_DEFAULT            89
+#define PHI_OSC1_DEFAULT            90
+#define PHI_OSC2_DEFAULT            90
 #define FM_MOD_INDEX1_DEFAULT       20
 #define FM_MOD_INDEX2_DEFAULT       20
 #define FM_HARMONIC1_DEFAULT        2

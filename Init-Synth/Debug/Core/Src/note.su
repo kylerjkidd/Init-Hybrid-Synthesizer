@@ -3,9 +3,9 @@
 ../Core/Src/note.c:59:7:Calculate_Modulation_Index	24	static
 ../Core/Src/note.c:83:7:Calculate_Modulation_Ratio	24	static
 ../Core/Src/note.c:98:6:Set_Waveform_Parameters	40	static
-../Core/Src/note.c:123:9:Generate_Sample	40	static
-../Core/Src/note.c:188:6:Fill_Buffer	48	static
-../Core/Src/note.c:235:6:Start_Synth	64	static
-../Core/Src/note.c:285:6:Stop_Synth	16	static
-../Core/Src/note.c:304:6:HAL_I2S_TxCpltCallback	16	static
-../Core/Src/note.c:313:6:HAL_I2S_TxHalfCpltCallback	16	static
+../Core/Src/note.c:122:9:Generate_Sample	40	static
+../Core/Src/note.c:178:6:Fill_Buffer	48	static
+../Core/Src/note.c:225:6:Start_Synth	64	static
+../Core/Src/note.c:282:6:Stop_Synth	16	static
+../Core/Src/note.c:301:6:HAL_I2S_TxCpltCallback	16	static
+../Core/Src/note.c:310:6:HAL_I2S_TxHalfCpltCallback	16	static

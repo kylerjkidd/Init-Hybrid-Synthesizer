@@ -1017,7 +1017,7 @@ int Oscillator_1_Command_Handler(int address, int data) {
             }
 
             return error_check;
-        case '5': // duty cycle for PWM waveform
+        case '5': // duty cycle for PWM waveform (1-100%)
 
             error_check = Command_Error_Check(MAX_RANGE_CHECK, data, 99);
 
@@ -1026,7 +1026,16 @@ int Oscillator_1_Command_Handler(int address, int data) {
             }
 
             return error_check;
-        case '6': // read back setting value
+        case '6': // phase offset for waveform (-90 to +90 degrees)
+
+            error_check = Command_Error_Check(MAX_RANGE_CHECK, data, 179);
+
+            if (error_check == 0) {
+                synth.phi_osc1 = data;
+            }
+
+            return error_check;
+        case '7': // read back setting value
 
             error_check = Command_Error_Check(NUMBER_CHECK, data, 5);
 
@@ -1062,8 +1071,11 @@ void Oscillator_1_Value_Query(int data) {
         case '4': // volume setting
             return_data[2] = synth.volume_osc1;
             break;
-        case '5': // duty cycle for PWM waveform
+        case '5': // duty cycle for PWM waveform (1-100%)
             return_data[2] = synth.duty_cycle1;
+            break;
+        case '6': // phase offset for waveform (-90 to +90 degrees)
+            return_data[2] = synth.phi_osc1;
             break;
         default:  // do nothing on invalid command
 
@@ -1128,7 +1140,7 @@ int Oscillator_2_Command_Handler(int address, int data) {
             }
 
             return error_check;
-        case '5': // duty cycle for PWM waveform
+        case '5': // duty cycle for PWM waveform (1-100%)
 
             error_check = Command_Error_Check(MAX_RANGE_CHECK, data, 99);
 
@@ -1137,7 +1149,16 @@ int Oscillator_2_Command_Handler(int address, int data) {
             }
 
             return error_check;
-        case '6': // read back setting value
+        case '6': // phase offset for waveform (-90 to +90 degrees)
+
+            error_check = Command_Error_Check(MAX_RANGE_CHECK, data, 179);
+
+            if (error_check == 0) {
+                synth.phi_osc2 = data;
+            }
+
+            return error_check;
+        case '7': // read back setting value
 
             error_check = Command_Error_Check(NUMBER_CHECK, data, 5);
 
@@ -1173,8 +1194,11 @@ void Oscillator_2_Value_Query(int data) {
         case '4': // volume setting
             return_data[2] = synth.volume_osc2;
             break;
-        case '5': // duty cycle for PWM waveform
+        case '5': // duty cycle for PWM waveform (1-100%)
             return_data[2] = synth.duty_cycle2;
+            break;
+        case '6': // phase offset for waveform (-90 to +90 degrees)
+            return_data[2] = synth.phi_osc2;
             break;
         default:  // do nothing on invalid command
 

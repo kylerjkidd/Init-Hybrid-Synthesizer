@@ -20,8 +20,8 @@
 ../Core/Src/serial.c:902:6:System_Read_Version	40	static
 ../Core/Src/serial.c:940:6:System_Value_Query	24	static
 ../Core/Src/serial.c:974:5:Oscillator_1_Command_Handler	24	static
-../Core/Src/serial.c:1048:6:Oscillator_1_Value_Query	24	static
-../Core/Src/serial.c:1085:5:Oscillator_2_Command_Handler	24	static
-../Core/Src/serial.c:1159:6:Oscillator_2_Value_Query	24	static
-../Core/Src/serial.c:1196:5:Frequency_Modulation_Command_Handler	24	static
-../Core/Src/serial.c:1275:6:Frequency_Modulation_Value_Query	24	static
+../Core/Src/serial.c:1057:6:Oscillator_1_Value_Query	24	static
+../Core/Src/serial.c:1097:5:Oscillator_2_Command_Handler	24	static
+../Core/Src/serial.c:1180:6:Oscillator_2_Value_Query	24	static
+../Core/Src/serial.c:1220:5:Frequency_Modulation_Command_Handler	24	static
+../Core/Src/serial.c:1299:6:Frequency_Modulation_Value_Query	24	static

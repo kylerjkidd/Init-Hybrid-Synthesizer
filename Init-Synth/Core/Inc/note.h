@@ -26,27 +26,33 @@
 #ifndef INC_NOTE_H_
 #define INC_NOTE_H_
 
-#define SAMPLE_RATE     32000 // Number of samples per second
-#define BUFFER_SIZE     256*2  // Must be a power of 2 for efficient DMA
-#define MAX_AMPLITUDE   32767 * 0.98f  // For 16-bit DAC
+#define SAMPLE_RATE     32000 // number of samples per second
+#define BUFFER_SIZE     256*2 // must be a power of 2 for efficient DMA
+#define MAX_COUNTS      32767 // for 16-bit DAC
 
-#define NUM_NOTES       108 // Number of keys on a piano
+#define NUM_NOTES       108   // Number of keys on a piano
 #define A4_FREQ         440.0 // Frequency of A4 (in Hz)
-
-#define INV_TWO_PI (1.0f / (2.0f * M_PI))
 
 // ===========================================================================================================
 // waveform synthesis struct declaration
 
 typedef struct {
-    int type;           // waveform type
-    float amplitude;    // signal amplitude
-    float frequency;    // Hz
-    float duty;         // duty cycle for PWM
-    float phi_offset;   // phase offset (radian)
-    float mod_index;    // modulation index
-    float mod_ratio;    // modulation ratio
-    uint32_t phase_accu;   // accumulated phase (not wrapped)
+
+    // waveform/carrier parameters
+    int type;                // waveform type
+    float amplitude;         // signal amplitude
+    float frequency;         // fundamental frequency in Hz
+    float duty;              // duty cycle for PWM
+    float phi_offset;        // phase offset (radian)
+    float mod_index;         // modulation index (intensity of FM)
+    float mod_ratio;         // carrier/modulator frequency ratio
+    uint32_t phase_accu;     // accumulated phase for carrier waveform
+
+    // FM parameters
+    uint32_t mod_phase_accu; // accumulated phase for frequency modulator
+    float mod_frequency;     // modulator frequency
+    int fm_enable;           // FM enable flag
+
 } Oscillator;
 
 extern Oscillator osc;
@@ -60,7 +66,7 @@ float Calculate_Degrees_to_Radian(int degrees);
 float Calculate_Modulation_Index(int intensity);
 float Calculate_Modulation_Ratio(int ratio);
 
-void Set_Waveform_Parameters(Oscillator *osc, int type, float freq, float duty, float phi, float mod_index, float mod_ratio);
+void Set_Waveform_Parameters(Oscillator *osc, int type, float freq, float duty, float phi, float mod_index, float mod_ratio, int fm_enable);
 int16_t Generate_Sample(Oscillator *osc, uint32_t phase);
 void Fill_Buffer(uint16_t *i2s_buffer, Oscillator *L_osc, Oscillator *R_osc);
 

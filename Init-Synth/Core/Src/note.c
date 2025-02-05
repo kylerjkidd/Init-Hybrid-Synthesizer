@@ -41,6 +41,9 @@ Oscillator osc;
 // each sample needs left and right channel data
 int16_t audio_buffer[BUFFER_SIZE * 2];
 
+// maximum signal intensity
+float max_amplitude = MAX_COUNTS;
+
 // Waveform state
 static Oscillator DAC_L; // oscillator 1
 static Oscillator DAC_R; // oscillator 2
@@ -92,16 +95,22 @@ float Calculate_Modulation_Ratio(int ratio) {
 }
 
 // initialize waveform parameters
-void Set_Waveform_Parameters(Oscillator *osc, int type, float freq, float duty, float phi, float mod_index, float mod_ratio) {
+void Set_Waveform_Parameters(Oscillator *osc, int type, float freq, float duty, float phi, float mod_index, float mod_ratio, int fm_enable) {
 
     osc->type       = type;
     osc->amplitude  = 0;
     osc->frequency  = freq;
     osc->duty       = duty;
     osc->phi_offset = phi;
+    osc->phase_accu = 0;
+
     osc->mod_index  = mod_index;
     osc->mod_ratio  = mod_ratio;
-    osc->phase_accu = 0;
+    osc->fm_enable = fm_enable;
+    osc->mod_phase_accu = 0;
+
+    // calculate modulator frequency based on carrier frequency and modulation ratio
+    osc->mod_frequency = freq * mod_ratio;
 
     return;
 }
@@ -114,9 +123,12 @@ void Set_Waveform_Parameters(Oscillator *osc, int type, float freq, float duty, 
 int16_t Generate_Sample(Oscillator *osc, uint32_t phase) {
 
     float sample = 0.0f;
+    float fm_phase = 0.0f;
+    //float phase_ratio;
 
     // apply phase shift in the integer domain
     uint32_t shifted_phase;
+
     if (osc->phi_offset != 0.0f) {
         uint32_t offset = (uint32_t)((osc->phi_offset / (2.0f * M_PI)) * MAX_PHASE);
         shifted_phase = phase + offset;
@@ -124,17 +136,36 @@ int16_t Generate_Sample(Oscillator *osc, uint32_t phase) {
         shifted_phase = phase;
     }
 
+//    if (osc->fm_enable) {
+//        float mod_phase = (float)osc->mod_phase_accu * PHASE_TO_FLOAT;
+//        float modulator = sinf(mod_phase);
+//
+//        fm_phase = (float)shifted_phase * PHASE_TO_FLOAT;
+//        fm_phase += osc->mod_index * modulator;
+//
+//        osc->mod_phase_accu += (uint32_t)((osc->mod_frequency * MAX_PHASE) / SAMPLE_RATE);
+//
+//        // Use FM phase for all waveforms
+//        phase_ratio = fmodf(fm_phase / (2.0f * M_PI), 1.0f);
+//    } else {
+//        fm_phase = (float)shifted_phase * PHASE_TO_FLOAT;
+//        phase_ratio = fmodf((float)shifted_phase / (float)MAX_PHASE, 1.0f);
+//    }
+
+    fm_phase = (float)shifted_phase * PHASE_TO_FLOAT;
+
     // for non-sine waveforms, synthesis works directly with the phase ratio
+
     float phase_ratio = (float)shifted_phase / (float)MAX_PHASE;
+    //float phase_ratio = fmodf((float)shifted_phase * PHASE_TO_FLOAT / (2.0f * M_PI), 1.0f);
 
     switch (osc->type) {
-        case 0:
+        case 0: // oscillator disabled
             sample = 0;
             break;
 
         case 1: // sine wave
-            // sine function needs the angular phase
-            sample = sinf((float)shifted_phase * PHASE_TO_FLOAT);
+            sample = sinf(fm_phase);
             break;
 
         case 2: // PWM
@@ -150,7 +181,7 @@ int16_t Generate_Sample(Oscillator *osc, uint32_t phase) {
             break;
     }
 
-    return (int16_t)(sample * MAX_AMPLITUDE * osc->amplitude);
+    return (int16_t)(sample * max_amplitude * osc->amplitude);
 }
 
 // load DMA buffer with audio samples
@@ -206,6 +237,13 @@ void Start_Synth() {
     // initialize on new input
     if (!sys.dma_status_bit) {
 
+        // modify intensity per velocity input if enabled
+        if(sys.velocity_enable == 1){
+            max_amplitude = MAX_COUNTS * (float)sys.midi_note_velocity/127.0f;
+        } else {
+            max_amplitude = MAX_COUNTS;
+        }
+
         int offset1 = (synth.note_offset1 - 12);
         int offset2 = (synth.note_offset2 - 12);
 
@@ -228,8 +266,8 @@ void Start_Synth() {
         float freq2 = Calculate_Frequency(sys.midi_note_input + offset2 + detune2);
 
         // initialize both channel parameters
-        Set_Waveform_Parameters(&DAC_L, synth.oscillator1, freq1, duty1, phase1, mod_index1, mod_ratio1);
-        Set_Waveform_Parameters(&DAC_R, synth.oscillator2, freq2, duty2, phase2, mod_index2, mod_ratio2);
+        Set_Waveform_Parameters(&DAC_L, synth.oscillator1, freq1, duty1, phase1, mod_index1, mod_ratio1, synth.fm1_enable);
+        Set_Waveform_Parameters(&DAC_R, synth.oscillator2, freq2, duty2, phase2, mod_index2, mod_ratio2, synth.fm1_enable);
 
         // initialize the buffer
         Fill_Buffer((uint16_t*)&audio_buffer[0],           &DAC_L, &DAC_R);

@@ -106,7 +106,7 @@ void Set_Waveform_Parameters(Oscillator *osc, int type, float freq, float duty, 
     osc->mod_index  = mod_index;
     osc->mod_ratio  = mod_ratio;
     osc->fm_enable  = fm_enable;
-    osc->mod_phase_accu = 0;
+    osc->mod_phase_accu = 0; // uint32_t
 
     // calculate modulator frequency based on carrier frequency and modulation ratio
     osc->mod_frequency = freq * mod_ratio;
@@ -122,30 +122,11 @@ void Set_Waveform_Parameters(Oscillator *osc, int type, float freq, float duty, 
 int16_t Generate_Sample(Oscillator *osc, uint32_t phase) {
 
     float sample = 0.0f;
-    float fm_phase = 0.0f;
+    float osc_phase = 0.0f;
     float phase_ratio;
 
-    if (osc->fm_enable) {
-        float mod_phase = (float)osc->mod_phase_accu * PHASE_TO_FLOAT;
-        float modulator = sinf(mod_phase);
-
-        fm_phase = (float)phase * PHASE_TO_FLOAT;
-        fm_phase += osc->mod_index * modulator;
-
-        osc->mod_phase_accu += (uint32_t)((osc->mod_frequency * MAX_PHASE) / SAMPLE_RATE);
-
-        // use FM phase for all waveforms
-        phase_ratio = fmodf(fm_phase / (2.0f * M_PI), 1.0f);
-    } else {
-        fm_phase = (float)phase * PHASE_TO_FLOAT;
-        phase_ratio = (float)phase / (float)MAX_PHASE;
-        //phase_ratio = fmodf((float)shifted_phase / (float)MAX_PHASE, 1.0f);
-    }
-
-    //fm_phase = (float)shifted_phase * PHASE_TO_FLOAT;
-
-    //float phase_ratio = (float)shifted_phase / (float)MAX_PHASE;
-    //float phase_ratio = fmodf((float)shifted_phase * PHASE_TO_FLOAT / (2.0f * M_PI), 1.0f);
+    osc_phase = (float)phase * PHASE_TO_FLOAT;
+    phase_ratio = (float)phase / (float)MAX_PHASE;
 
     // for non-sine waveforms, synthesis works directly with the phase ratio
 
@@ -155,7 +136,7 @@ int16_t Generate_Sample(Oscillator *osc, uint32_t phase) {
             break;
 
         case 1: // sine wave
-            sample = sinf(fm_phase);
+            sample = sinf(osc_phase);
             break;
 
         case 2: // PWM
@@ -169,6 +150,30 @@ int16_t Generate_Sample(Oscillator *osc, uint32_t phase) {
         case 4: // sawtooth
             sample = 2.0f * (phase_ratio - floorf(phase_ratio + 0.5f));
             break;
+
+        case 5: // trapezoidal wave
+            float trap_phase = fmodf(phase_ratio, 1.0f);
+            float ramp_time = 0.25f;  // 25% for each ramp (rise/fall)
+            float plateau_time = 0.25f; // 25% for each plateau (high/low)
+
+            if (trap_phase < ramp_time) { // rising edge
+                sample = -1.0f + (trap_phase / ramp_time) * 2.0f;
+            } else if (trap_phase < (ramp_time + plateau_time)) { // top plateau
+                sample = 1.0f;
+            } else if (trap_phase < (ramp_time + plateau_time + ramp_time)) { // falling edge
+                float fall_phase = trap_phase - (ramp_time + plateau_time);
+                sample = 1.0f - (fall_phase / ramp_time) * 2.0f;
+            } else { // bottom plateau
+                sample = -1.0f;
+            }
+            break;
+
+        case 6: // trisaw wave (triangle-sawtooth hybrid)
+            float tri_amount = osc->duty; // blend factor between triangle (0.0) and saw (1.0)
+            float triangle = 2.0f * fabsf(2.0f * (phase_ratio - floorf(phase_ratio + 0.5f))) - 1.0f;
+            float saw = 2.0f * (phase_ratio - floorf(phase_ratio + 0.5f));
+            sample = (triangle * (1.0f - tri_amount)) + (saw * tri_amount);
+            break;
     }
 
     return (int16_t)(sample * max_amplitude * osc->amplitude);
@@ -178,7 +183,7 @@ int16_t Generate_Sample(Oscillator *osc, uint32_t phase) {
 void Fill_Buffer(uint16_t *i2s_buffer, Oscillator *L_osc, Oscillator *R_osc) {
 
     static float ramp_increment = 1.0f / (BUFFER_SIZE * 4); // ramp up over 4 buffer fills
-    static float ramp_decrement = 1.0f / (BUFFER_SIZE * 2); // ramp down over 2 buffer fills
+    static float ramp_decrement = 1.0f / (BUFFER_SIZE * 4); // ramp down over 2 buffer fills
 
     // start from last accumulated phases
     uint32_t L_phase = L_osc->phase_accu;
@@ -285,7 +290,7 @@ void Stop_Synth() {
     sys.dma_status_bit = 0;
 
     // wait for two buffers to complete playing
-    HAL_Delay(BUFFER_SIZE * 2 / 32);  // assuming 32kHz sample rate
+    HAL_Delay(BUFFER_SIZE * 4 / 32);  // assuming 32kHz sample rate
 
     HAL_I2S_DMAStop(&hi2s2);
 

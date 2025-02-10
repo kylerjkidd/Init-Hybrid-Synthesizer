@@ -996,7 +996,7 @@ int Oscillator_1_Command_Handler(int address, int data) {
             return error_check;
         case '3': // oscillator waveform selection
 
-            error_check = Command_Error_Check(MAX_RANGE_CHECK, data, 4);
+            error_check = Command_Error_Check(MAX_RANGE_CHECK, data, 6);
 
             if (error_check == 0) {
                 synth.oscillator1 = data;
@@ -1119,7 +1119,7 @@ int Oscillator_2_Command_Handler(int address, int data) {
             return error_check;
         case '3': // oscillator waveform selection
 
-            error_check = Command_Error_Check(MAX_RANGE_CHECK, data, 4);
+            error_check = Command_Error_Check(MAX_RANGE_CHECK, data, 6);
 
             if (error_check == 0) {
                 synth.oscillator2 = data;

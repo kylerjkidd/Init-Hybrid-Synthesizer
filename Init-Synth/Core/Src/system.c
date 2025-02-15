@@ -193,14 +193,14 @@ int Command_Error_Check(ErrorCheckType checkType, int data, int max_value){
 // if an error is detected, blink red LED twice, blink green LED once if no error
 void Command_Blink_Status_LED(int error_check){
 
-	if(error_check == 1){
-		sys.red_led_state = 1;
-	}
-	else sys.green_led_state = 1;
+    if(error_check == 1){
+         sys.red_led_state = 1;
+    }
+    else sys.green_led_state = 1;
 
-	HAL_TIM_Base_Start_IT(&htim6); // start LED timer
+    HAL_TIM_Base_Start_IT(&htim6); // start LED timer
 
-	return;
+    return;
 }
 
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim){

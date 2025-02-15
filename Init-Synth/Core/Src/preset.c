@@ -34,22 +34,35 @@
 
 int Synth_Settings_Readback() {
 
-	int error_check = 1;
+    int error_check = 1;
+    const uint8_t sync_byte = 0x55;
+    const uint16_t data_length = sizeof(Synth) + 2;  // +2 for midi_tx_en and checksum byte
 
-	uint8_t return_data[48];
+    // create buffer with space for sync byte, length (2 bytes), data, and checksum
+    uint8_t return_data[data_length + 3];  // +3 for sync byte and 2 length bytes
+    int offset = 0;
 
-	// copy synth parameters into buffer
-    memcpy(return_data, &synth, sizeof(Synth));
+    // add sync byte
+    return_data[offset++] = sync_byte;
+
+    // add length (16-bit, big endian)
+    return_data[offset++] = (data_length >> 8) & 0xFF;
+    return_data[offset++] = data_length & 0xFF;
+
+    // copy synth parameters into buffer
+    memcpy(return_data + offset, &synth, sizeof(Synth));
+    offset += sizeof(Synth);
 
     // copy system transmit setting
-    return_data[46] = sys.midi_tx_en;
+    return_data[offset++] = sys.midi_tx_en;
 
-    return_data[47] = 0xAA;
+    // calculate and add checksum
+    return_data[offset] = XOR_Checksum(return_data + 3, data_length - 1);  // skip sync and length bytes
 
-    error_check = CDC_Transmit_FS(return_data, 48); // transmit current preset values
+    error_check = CDC_Transmit_FS(return_data, data_length + 3); // transmit current preset values
 
     if (sys.midi_tx_en == 1) { // send return message if enabled
-        error_check = HAL_UART_Transmit(&huart2, return_data, 48, 1000);
+        error_check = HAL_UART_Transmit(&huart2, return_data, data_length + 3, 1000);
     }
 
     return error_check;
@@ -113,9 +126,13 @@ int Preset_Init(int preset_slot) {
 		0
 	};
 
+	init_preset[47] = 0; // clear out checksum position before calculation
 
-    checksum = XOR_Checksum(init_preset, 48);
+    checksum = XOR_Checksum(init_preset, 47);
     init_preset[47] = checksum;
+
+    // store checksum byte
+    error_check = EEPROM_Write_Byte(preset_slot, &checksum);
 
 	for(int page = 0; page < 6; page++){
 
@@ -182,10 +199,12 @@ int Preset_Write(int preset_slot) {
 
     // copy system transmit setting
     preset_buf[46] = sys.midi_tx_en;
+    preset_buf[47] = 0; // clear out checksum position before calculation
 
-    checksum = XOR_Checksum(preset_buf, 48);
+    checksum = XOR_Checksum(preset_buf, 47);
     preset_buf[47] = checksum;
 
+    // store checksum byte
     error_check = EEPROM_Write_Byte(preset_slot, &checksum);
 
 	for(int page = 0; page < 6; page++){

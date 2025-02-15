@@ -50,8 +50,6 @@ void MIDI_Decode_Handler() {
     int data_byte1  = sys.midi_buf[1];
     int data_byte2  = sys.midi_buf[2];
 
-    sys.midi_data_present = 0; // reset interrupt flag
-
     // check if the status byte is 7-bit ASCII (a system level command)
     if (status_byte < 0x80) {
 
@@ -95,6 +93,7 @@ void MIDI_Decode_Handler() {
     Command_Blink_Status_LED(error_check); // report error status
     Command_Response_Handler(error_check, status_byte, data_byte1, data_byte2); // send response over serial bus
 
+    sys.midi_data_present = 0; // reset interrupt flag
     sys.temp_buf_index = 0;
     memset(sys.midi_buf, '\0', 3); // clear buffer of old data
 

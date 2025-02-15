@@ -74,7 +74,7 @@ float Calculate_Modulation_Index(int intensity) {
 
     } else if(intensity < 43) {
 
-        mod_index = 0.25 * (float)intensity + 2;
+        mod_index = 0.50 * (float)intensity + 5;
     }
 
     return mod_index;
@@ -120,23 +120,44 @@ void Set_Waveform_Parameters(Oscillator *osc, int type, float freq, float duty, 
 
 // generate individual samples according to the phase and waveform parameters
 int16_t Generate_Sample(Oscillator *osc, uint32_t phase) {
-
     float sample = 0.0f;
     float osc_phase = 0.0f;
     float phase_ratio;
 
-    osc_phase = (float)phase * PHASE_TO_FLOAT;
+    // Calculate modulator phase if FM is enabled
+    float fm_mod = 0.0f;
+    if (osc->fm_enable) {
+        // Update modulator phase accumulator
+        float mod_phase = (float)osc->mod_phase_accu * PHASE_TO_FLOAT;
+        fm_mod = osc->mod_index * sinf(mod_phase);
+
+        // Advance modulator phase accumulator
+        osc->mod_phase_accu += (uint32_t)((float)MAX_PHASE * osc->mod_frequency / SAMPLE_RATE);
+    }
+
+    // Apply FM modulation to the carrier phase if enabled
+    float modified_phase;
+    if (osc->fm_enable) {
+        modified_phase = osc_phase + fm_mod;
+    } else {
+        modified_phase = (float)phase * PHASE_TO_FLOAT;
+    }
+
+    osc_phase = modified_phase;
     phase_ratio = (float)phase / (float)MAX_PHASE;
 
-    // for non-sine waveforms, synthesis works directly with the phase ratio
-
+    // Rest of the switch statement remains the same
     switch (osc->type) {
         case 0: // oscillator disabled
             sample = 0;
             break;
 
-        case 1: // sine wave
-            sample = sinf(osc_phase);
+        case 1: // sine wave with FM
+            if (osc->fm_enable) {
+                sample = sinf(modified_phase);
+            } else {
+                sample = sinf(osc_phase);
+            }
             break;
 
         case 2: // PWM

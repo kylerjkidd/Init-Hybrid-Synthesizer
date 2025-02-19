@@ -78,6 +78,7 @@ typedef enum {
 #define SERIAL_CMD_ECHO_DEFAULT     0
 #define MIDI_TX_POL_DEFAULT         0
 #define MIDI_TX_EN_DEFAULT          1
+#define VELOCITY_EN_DEFAULT         1
 
 // ===========================================================================================================
 // system parameters struct declaration
@@ -109,6 +110,7 @@ typedef struct {
 	// communication status flags
 	int usb_data_present;
 	int midi_data_present;
+	int suppress_response;
 
 	// step sequencer variables
 	uint8_t seq_note_buffer[16];

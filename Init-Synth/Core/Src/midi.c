@@ -90,8 +90,11 @@ void MIDI_Decode_Handler() {
         error_check = 0;
     }
 
-    Command_Blink_Status_LED(error_check); // report error status
-    Command_Response_Handler(error_check, status_byte, data_byte1, data_byte2); // send response over serial bus
+    if(!sys.suppress_response){ // suppress response/LED blink when set
+
+        Command_Blink_Status_LED(error_check); // report error status
+        Command_Response_Handler(error_check, status_byte, data_byte1, data_byte2); // send response over serial bus
+    }
 
     sys.midi_data_present = 0; // reset interrupt flag
     sys.temp_buf_index = 0;

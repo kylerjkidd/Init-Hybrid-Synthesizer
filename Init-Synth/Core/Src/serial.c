@@ -148,9 +148,11 @@ void Serial_Command_Handler() {
             break;
     }
 
-    Command_Blink_Status_LED(error_check); // report error/success
+    if(!sys.suppress_response){ // suppress response/LED blink when set
 
-    Command_Response_Handler(error_check, command_byte, address_byte, data_byte); // send response over serial bus
+        Command_Blink_Status_LED(error_check); // report error/success
+        Command_Response_Handler(error_check, command_byte, address_byte, data_byte); // send response over serial bus
+    }
 
     memset(sys.usb_vcp_buffer, '\0', 64); // clear buffer of old data
 
@@ -848,7 +850,16 @@ int System_Command_Handler(int address, int data) {
             }
 
             return error_check;
-        case '5': // read firmware version, hardware revision or serial number data
+        case '5': // setting to suppress ACK/ERR and LED indicators when needed (e.g. sequential commands)
+
+            error_check = Command_Error_Check(MAX_RANGE_CHECK, data, 1);
+
+            if (error_check == 0) {
+                sys.suppress_response = data;
+            }
+
+            return error_check;
+        case '6': // read firmware version, hardware revision or serial number data
 
             error_check = Command_Error_Check(NUMBER_CHECK, data, 3);
 
@@ -858,7 +869,7 @@ int System_Command_Handler(int address, int data) {
             }
 
             return error_check;
-        case '6': // write hardware revision (if write protect is off)
+        case '7': // write hardware revision (if write protect is off)
 
             error_check = Command_Error_Check(MAX_RANGE_CHECK, data, 255);
 
@@ -869,7 +880,7 @@ int System_Command_Handler(int address, int data) {
             }
 
             return error_check;
-        case '7': // write serial number (if write protect is off)
+        case '8': // write serial number (if write protect is off)
 
             error_check = Command_Error_Check(MAX_RANGE_CHECK, data, 255);
 
@@ -880,7 +891,7 @@ int System_Command_Handler(int address, int data) {
             }
 
             return error_check;
-        case '8': // read back setting value
+        case '9': // read back setting value
 
             error_check = Command_Error_Check(NUMBER_CHECK, data, 4);
 

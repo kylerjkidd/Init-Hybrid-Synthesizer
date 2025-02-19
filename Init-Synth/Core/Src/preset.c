@@ -36,7 +36,7 @@ int Synth_Settings_Readback() {
 
     int error_check = 1;
     const uint8_t sync_byte = 0x55;
-    const uint16_t data_length = sizeof(Synth) + 2;  // +2 for midi_tx_en and checksum byte
+    const uint16_t data_length = sizeof(Synth) + 2;  // +2 for velocity_en and checksum byte
 
     // create buffer with space for sync byte, length (2 bytes), data, and checksum
     uint8_t return_data[data_length + 3];  // +3 for sync byte and 2 length bytes
@@ -53,8 +53,8 @@ int Synth_Settings_Readback() {
     memcpy(return_data + offset, &synth, sizeof(Synth));
     offset += sizeof(Synth);
 
-    // copy system transmit setting
-    return_data[offset++] = sys.midi_tx_en;
+    // copy system velocity enable setting
+    return_data[offset++] = sys.velocity_enable;
 
     // calculate and add checksum
     return_data[offset] = XOR_Checksum(return_data + 3, data_length - 1);  // skip sync and length bytes
@@ -123,7 +123,7 @@ int Preset_Init(int preset_slot) {
 	    ENV_RELEASE_RATE_DEFAULT,
 	    ENV_DECAY_RATE_DEFAULT,
 	    MIDI_TX_EN_DEFAULT,
-		0
+	    VELOCITY_EN_DEFAULT
 	};
 
 	init_preset[47] = 0; // clear out checksum position before calculation
@@ -197,8 +197,8 @@ int Preset_Write(int preset_slot) {
 	// copy synth parameters into buffer
     memcpy(preset_buf, &synth, sizeof(Synth));
 
-    // copy system transmit setting
-    preset_buf[46] = sys.midi_tx_en;
+    // copy system velocity enable setting
+    preset_buf[46] = sys.velocity_enable;
     preset_buf[47] = 0; // clear out checksum position before calculation
 
     checksum = XOR_Checksum(preset_buf, 47);
@@ -254,7 +254,9 @@ int Preset_Read(int preset_slot) {
 
     // copy buffer data into synth parameters and system structures
     memcpy(&synth, preset_buf, sizeof(Synth));
-    sys.midi_tx_en = preset_buf[46];
+
+    // copy system velocity enable setting
+    sys.velocity_enable = preset_buf[46];
 
     return 0;
 }

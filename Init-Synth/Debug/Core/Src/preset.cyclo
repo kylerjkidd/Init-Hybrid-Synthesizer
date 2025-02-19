@@ -4,4 +4,4 @@
 ../Core/Src/preset.c:170:6:Preset_Load	1
 ../Core/Src/preset.c:190:5:Preset_Write	5
 ../Core/Src/preset.c:229:5:Preset_Read	6
-../Core/Src/preset.c:263:9:XOR_Checksum	2
+../Core/Src/preset.c:265:9:XOR_Checksum	2

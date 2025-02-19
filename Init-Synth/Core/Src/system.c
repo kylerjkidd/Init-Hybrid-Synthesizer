@@ -42,7 +42,7 @@ void System_Reset_Initialize(){
     // firmware version
     sys.major_version = 9;
     sys.minor_version = 3;
-    sys.revision      = 0;
+    sys.revision      = 5;
 
 	// system controls
 	sys.serial_cmd_echo = SERIAL_CMD_ECHO_DEFAULT;
@@ -64,10 +64,11 @@ void System_Reset_Initialize(){
 	// communication status flags
 	sys.usb_data_present = 0;
 	sys.midi_data_present = 0;
+	sys.suppress_response = 0;
 
     // step sequencer variables
-	sys.seq_note_buffer[16];
-    sys.seq_vel_buffer[16];
+	sys.seq_note_buffer[16] = 0;
+    sys.seq_vel_buffer[16] = 0;
     sys.tempo = 120;
 
     // midi variables
@@ -77,7 +78,7 @@ void System_Reset_Initialize(){
 	sys.midi_note_velocity = 0;
 
 	sys.gate = 0;
-	sys.velocity_enable = 0;
+	sys.velocity_enable = VELOCITY_EN_DEFAULT;
 	sys.gpio_reg = 0;
 
     DAC_Register_Init();

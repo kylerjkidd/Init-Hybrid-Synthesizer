@@ -4,7 +4,8 @@
 ../Core/Src/system.c:119:6:Write_Protect_Control	1
 ../Core/Src/system.c:127:6:MIDI_Port_Control	1
 ../Core/Src/system.c:138:6:Gate_Control	1
-../Core/Src/system.c:146:6:Command_Response_Handler	5
-../Core/Src/system.c:178:5:Command_Error_Check	9
-../Core/Src/system.c:195:6:Command_Blink_Status_LED	2
-../Core/Src/system.c:207:6:HAL_TIM_PeriodElapsedCallback	9
+../Core/Src/system.c:146:5:System_Settings_Readback	2
+../Core/Src/system.c:189:6:Command_Response_Handler	5
+../Core/Src/system.c:221:5:Command_Error_Check	9
+../Core/Src/system.c:238:6:Command_Blink_Status_LED	2
+../Core/Src/system.c:250:6:HAL_TIM_PeriodElapsedCallback	9

@@ -42,7 +42,7 @@ void System_Reset_Initialize(){
     // firmware version
     sys.major_version = 9;
     sys.minor_version = 3;
-    sys.revision      = 6;
+    sys.revision      = 7;
 
 	// system controls
 	sys.serial_cmd_echo = SERIAL_CMD_ECHO_DEFAULT;
@@ -71,8 +71,12 @@ void System_Reset_Initialize(){
     sys.seq_vel_buffer[16] = 0;
     sys.tempo = 120;
 
+    // read stored MIDI channel from EEPROM
+    uint8_t midi_ch;
+    EEPROM_Read_Byte(MIDI_CHANNEL_ADDR, &midi_ch);
+
     // midi variables
-    sys.midi_channel = 0;
+    sys.midi_channel = midi_ch;
     sys.dma_status_bit = 0;
 	sys.midi_note_input = 0;
 	sys.midi_note_velocity = 0;

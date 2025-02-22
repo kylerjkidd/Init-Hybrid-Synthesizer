@@ -119,7 +119,7 @@ void Serial_Command_Handler() {
             break;
         case 'Q': // sequencer command
 
-            Sequencer_Command_Handler(address_byte, data_byte);
+            error_check = Sequencer_Command_Handler(address_byte, data_byte);
 
             break;
         case 'R': // reset command
@@ -825,6 +825,16 @@ int Sequencer_Command_Handler(int address, int data) {
             } else {
                 sys.midi_channel = data;
                 error_check = EEPROM_Write_Byte(MIDI_CHANNEL_ADDR, &byte);
+            }
+
+            return error_check;
+        case '2': // read back sequencer value
+
+            error_check = Command_Error_Check(NUMBER_CHECK, data, 1);
+
+            if (error_check == 0) {
+                Sequencer_Value_Query(data);
+                sys.value_returned = 1; // tell the serial handler a response has been sent
             }
 
             return error_check;

@@ -28,6 +28,10 @@
 
 #include "stdint.h"
 
+#define MIDI_CHANNEL_ADDR   0x0D
+#define HARDWARE_REV_ADDR   0x0E
+#define SERIAL_NUMBER_ADDR  0x0F
+
 // ===========================================================================================================
 // pin definitions
 

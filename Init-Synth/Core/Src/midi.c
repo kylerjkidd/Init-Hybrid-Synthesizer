@@ -61,17 +61,11 @@ void MIDI_Decode_Handler() {
         return;
     }
 
-    //sys.midi_data_present = 0; // reset interrupt flag
+    //sys.midi_channel;
 
     status_byte = (0xF0 & status_byte); // mask out MIDI channel byte
 
     if (status_byte == 0x80) {
-        //sys.dma_status_bit     = 0; // reset initialization flag
-
-        //sys.midi_note_input    = data_byte1;
-        //sys.midi_note_velocity = data_byte2;
-
-        //HAL_I2S_DMAStop(&hi2s2);
 
         Stop_Synth();
 
@@ -128,9 +122,6 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart) {
 
     // reset interrupt for next byte
     HAL_UART_Receive_IT(&huart2, sys.temp_buf, 1);
-
-    // reset interrupt for next byte
-    //HAL_UART_Receive_IT(&huart2, sys.temp_buf, 1);
 
     return;
 }

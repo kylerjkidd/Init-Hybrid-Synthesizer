@@ -61,5 +61,6 @@ uint8_t DAC_Register_Read(uint8_t register_addr);
 void DAC_Register_Init();
 void DAC_Channel_Level(int ch_select, int ch_level);
 void DAC_Channel_Mute(int ch_select, int ch_mute);
+void DAC_Shutdown();
 
 #endif /* AUDIO_DAC_AUDIODAC_H_ */

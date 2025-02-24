@@ -37,8 +37,6 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 
-#define ARM_MATH_CM4
-
 #include "midi.h"
 #include "note.h"
 #include "serial.h"
@@ -117,9 +115,12 @@ int main(void)
   MX_USB_Device_Init();
   MX_USART2_UART_Init();
   MX_TIM6_Init();
+  MX_TIM7_Init();
   /* USER CODE BEGIN 2 */
 
     HAL_TIM_Base_Start_IT(&htim6); // start timer for LED control
+
+    HAL_TIM_Base_Start_IT(&htim7); // start timer for sequencer
 
     System_Reset_Initialize();
 
@@ -144,11 +145,6 @@ int main(void)
         // check for USB data in buffer
         if (sys.usb_data_present == 1) {
             Serial_Command_Handler();
-        }
-
-        // trigger synth to respond when a key is pressed
-        if (sys.note_status_bit == 1) {
-            Waveform_Synthesis_Handler(sys.midi_note_input, sys.midi_note_velocity);
         }
 
     /* USER CODE END WHILE */
@@ -179,10 +175,10 @@ void SystemClock_Config(void)
   RCC_OscInitStruct.HSI48State = RCC_HSI48_ON;
   RCC_OscInitStruct.PLL.PLLState = RCC_PLL_ON;
   RCC_OscInitStruct.PLL.PLLSource = RCC_PLLSOURCE_HSE;
-  RCC_OscInitStruct.PLL.PLLM = RCC_PLLM_DIV2;
-  RCC_OscInitStruct.PLL.PLLN = 28;
+  RCC_OscInitStruct.PLL.PLLM = RCC_PLLM_DIV4;
+  RCC_OscInitStruct.PLL.PLLN = 40;
   RCC_OscInitStruct.PLL.PLLP = RCC_PLLP_DIV2;
-  RCC_OscInitStruct.PLL.PLLQ = RCC_PLLQ_DIV2;
+  RCC_OscInitStruct.PLL.PLLQ = RCC_PLLQ_DIV4;
   RCC_OscInitStruct.PLL.PLLR = RCC_PLLR_DIV2;
   if (HAL_RCC_OscConfig(&RCC_OscInitStruct) != HAL_OK)
   {

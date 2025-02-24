@@ -26,6 +26,7 @@
 #ifndef INC_SERIAL_H_
 #define INC_SERIAL_H_
 
+#define MIDI_CHANNEL_ADDR   0x0D
 #define HARDWARE_REV_ADDR   0x0E
 #define SERIAL_NUMBER_ADDR  0x0F
 
@@ -62,6 +63,10 @@ void LFO_Value_Query(int data);
 
 // P - preset function
 int Preset_Command_Handler(int address, int data);
+
+// Q - sequencer functions
+int Sequencer_Command_Handler(int address, int data);
+void Sequencer_Value_Query(int data);
 
 // S - system functions
 int System_Command_Handler(int address, int data);

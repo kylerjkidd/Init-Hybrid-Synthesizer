@@ -3,3 +3,4 @@
 ../Drivers/Audio_DAC/audiodac.c:50:6:DAC_Register_Init	1
 ../Drivers/Audio_DAC/audiodac.c:79:6:DAC_Channel_Level	2
 ../Drivers/Audio_DAC/audiodac.c:90:6:DAC_Channel_Mute	4
+../Drivers/Audio_DAC/audiodac.c:105:6:DAC_Shutdown	1

@@ -67,7 +67,7 @@ uint16_t GPIO_State_Change(int reg_bank, uint16_t gpio_reg, int bit_position, bo
     if (reg_bank == 0) {
         // modify the lower byte (bits 0-7)
         if (state) {
-            gpio_reg |= (1 << bit_position); // set the bit in the lower byte
+            gpio_reg |=  (1 << bit_position); // set the bit in the lower byte
         } else {
             gpio_reg &= ~(1 << bit_position); // clear the bit in the lower byte
         }
@@ -79,7 +79,7 @@ uint16_t GPIO_State_Change(int reg_bank, uint16_t gpio_reg, int bit_position, bo
     } else if (reg_bank == 1) {
         // modify the higher byte (bits 8-15)
         if (state) {
-            gpio_reg |= (1 << (bit_position + 8)); // set the bit in the higher byte
+            gpio_reg |=  (1 << (bit_position + 8)); // set the bit in the higher byte
         } else {
             gpio_reg &= ~(1 << (bit_position + 8)); // clear the bit in the higher byte
         }

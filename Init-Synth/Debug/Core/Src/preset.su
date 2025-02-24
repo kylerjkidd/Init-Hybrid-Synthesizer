@@ -1,7 +1,7 @@
-../Core/Src/preset.c:35:5:Synth_Settings_Readback	80	static
-../Core/Src/preset.c:60:5:Preset_Init	96	static
-../Core/Src/preset.c:141:5:Preset_Clear	16	static
-../Core/Src/preset.c:155:6:Preset_Load	8	static
-../Core/Src/preset.c:175:5:Preset_Write	104	static
-../Core/Src/preset.c:214:5:Preset_Read	96	static
-../Core/Src/preset.c:250:9:XOR_Checksum	24	static
+../Core/Src/preset.c:35:5:Synth_Settings_Readback	48	dynamic
+../Core/Src/preset.c:71:5:Preset_Init	96	static
+../Core/Src/preset.c:156:5:Preset_Clear	16	static
+../Core/Src/preset.c:170:6:Preset_Load	8	static
+../Core/Src/preset.c:190:5:Preset_Write	104	static
+../Core/Src/preset.c:229:5:Preset_Read	96	static
+../Core/Src/preset.c:265:9:XOR_Checksum	24	static

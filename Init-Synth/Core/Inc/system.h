@@ -28,6 +28,10 @@
 
 #include "stdint.h"
 
+#define MIDI_CHANNEL_ADDR   0x0D
+#define HARDWARE_REV_ADDR   0x0E
+#define SERIAL_NUMBER_ADDR  0x0F
+
 // ===========================================================================================================
 // pin definitions
 
@@ -77,7 +81,8 @@ typedef enum {
 // default values for system settings
 #define SERIAL_CMD_ECHO_DEFAULT     0
 #define MIDI_TX_POL_DEFAULT         0
-#define MIDI_TX_EN_DEFAULT          0
+#define MIDI_TX_EN_DEFAULT          1
+#define VELOCITY_EN_DEFAULT         1
 
 // ===========================================================================================================
 // system parameters struct declaration
@@ -98,6 +103,7 @@ typedef struct {
 	int	red_led_state;
 	int blink_counter;
 	int write_protect;
+	int reset_state;
 
 	// communication buffers
 	uint8_t usb_vcp_buffer[64];
@@ -108,9 +114,16 @@ typedef struct {
 	// communication status flags
 	int usb_data_present;
 	int midi_data_present;
+	int suppress_response;
+
+	// step sequencer variables
+	uint8_t seq_note_buffer[16];
+	uint8_t seq_vel_buffer[16];
+	uint8_t tempo;
 
 	// midi variables
-	int note_status_bit;
+	int midi_channel;
+	int dma_status_bit;
 	int midi_note_input;
 	int midi_note_velocity;
 
@@ -128,6 +141,7 @@ extern System sys;
 
 void System_Reset_Initialize();
 
+void System_Reset_Handler();
 void Write_Protect_Control();
 void MIDI_Port_Control();
 void Gate_Control();

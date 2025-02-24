@@ -57,11 +57,11 @@ void DAC_Register_Init() {
     DAC_Register_Write(DAC_REG_ATTEN_L, 0x3E); // left channel digital attenuator -1dB
     DAC_Register_Write(DAC_REG_ATTEN_R, 0x3E); // right channel digital attenuator -1dB
 
-    DAC_Register_Write(DAC_REG_DEMP_DGC, 0x00); // de-emphasis filter off, DAC format I2S, no digital gain, over sampling enabled
+    DAC_Register_Write(DAC_REG_DEMP_DGC, 0x01); // de-emphasis filter off, DAC format I2S, no digital gain, over sampling enabled
 
     DAC_Register_Write(DAC_REG_DAC_PWR, 0xE0); // power on bias circuitry and left/right DAC and filter
 
-    DAC_Register_Write(DAC_REG_SAMPLE_RATE, 0x01); // zero cross detection enable
+    DAC_Register_Write(DAC_REG_SAMPLE_RATE, 0x21); // sample rate set to 32kHz, zero cross detection enable
 
     DAC_Register_Write(DAC_REG_HPA_DETECT, 0x03); // analog left/right mixer power on
 
@@ -95,9 +95,35 @@ void DAC_Channel_Mute(int ch_select, int ch_mute) {
     register_addr = ch_select ? DAC_REG_VOL_R : DAC_REG_VOL_L;
 
     // soft-mute channel if mute bit is set, else set volume level to system setting
-    ch_level = ch_mute ? 0x40 : (ch_select ? SynthParameters.volume_osc2 : SynthParameters.volume_osc1);
+    ch_level = ch_mute ? 0x40 : (ch_select ? synth.volume_osc2 : synth.volume_osc1);
 
     DAC_Register_Write(register_addr, ch_level);
+
+    return;
+}
+
+void DAC_Shutdown() {
+
+    DAC_Register_Write(DAC_REG_ATTEN_L, 0x7F); // left channel soft mute enable
+    DAC_Register_Write(DAC_REG_ATTEN_R, 0x7F); // right channel soft mute enable
+
+    DAC_Register_Write(DAC_REG_ANALOG_MIX_SW, 0x11); // analog mixer close switch 2 and 5
+
+    DAC_Register_Write(DAC_REG_DAC_PWR, 0xEC); // power on bias circuitry and headphone amplifier
+
+    DAC_Register_Write(DAC_REG_ANALOG_GAIN_EN, 0x00); // power down analog front end
+
+    DAC_Register_Write(DAC_REG_MIC_BOOST, 0x00); // set PG1 and PG2 to 0dB gain
+
+    DAC_Register_Write(DAC_REG_ANALOG_CONFIG, 0x00); // VCOM power down
+
+    HAL_Delay(750); // allow time for VCOM to reach ground level
+
+    DAC_Register_Write(DAC_REG_DAC_PWR, 0xE0); // power down headphone and speaker amplifier
+
+    DAC_Register_Write(DAC_REG_ANALOG_MIXER, 0x00); // analog mixer power down
+
+    DAC_Register_Write(DAC_REG_DAC_PWR, 0x00); // power down DAC and analog bias
 
     return;
 }

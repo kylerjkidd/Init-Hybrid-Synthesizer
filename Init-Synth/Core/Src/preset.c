@@ -34,24 +34,35 @@
 
 int Synth_Settings_Readback() {
 
-	int error_check = 1;
+    int error_check = 1;
+    const uint8_t sync_byte = 0x55;
+    const uint16_t data_length = sizeof(Synth) + 2;  // +2 for velocity_en and checksum byte
 
-	uint8_t return_data[48];
+    // create buffer with space for sync byte, length (2 bytes), data, and checksum
+    uint8_t return_data[data_length + 3];  // +3 for sync byte and 2 length bytes
+    int offset = 0;
 
-	// copy synth parameters into buffer
-    memcpy(return_data, &SynthParameters, sizeof(Synth));
+    // add sync byte
+    return_data[offset++] = sync_byte;
 
-    // copy remaining system settings
-    return_data[44] = sys.serial_cmd_echo;
-    return_data[45] = sys.midi_tx_pol;
-    return_data[46] = sys.midi_tx_en;
+    // add length (16-bit, big endian)
+    return_data[offset++] = (data_length >> 8) & 0xFF;
+    return_data[offset++] = data_length & 0xFF;
 
-    return_data[47] = 0xAA;
+    // copy synth parameters into buffer
+    memcpy(return_data + offset, &synth, sizeof(Synth));
+    offset += sizeof(Synth);
 
-    error_check = CDC_Transmit_FS(return_data, 48); // transmit current preset values
+    // copy system velocity enable setting
+    return_data[offset++] = sys.velocity_enable;
+
+    // calculate and add checksum
+    return_data[offset] = XOR_Checksum(return_data + 3, data_length - 1);  // skip sync and length bytes
+
+    error_check = CDC_Transmit_FS(return_data, data_length + 3); // transmit current preset values
 
     if (sys.midi_tx_en == 1) { // send return message if enabled
-        error_check = HAL_UART_Transmit(&huart2, return_data, 48, 1000);
+        error_check = HAL_UART_Transmit(&huart2, return_data, data_length + 3, 1000);
     }
 
     return error_check;
@@ -79,6 +90,8 @@ int Preset_Init(int preset_slot) {
 	    NOTE_OFFSET2_DEFAULT,
 	    DETUNE_OSC1_DEFAULT,
 	    DETUNE_OSC2_DEFAULT,
+	    PHI_OSC1_DEFAULT,
+	    PHI_OSC2_DEFAULT,
 	    FM_MOD_INDEX1_DEFAULT,
 	    FM_MOD_INDEX2_DEFAULT,
 	    FM_HARMONIC1_DEFAULT,
@@ -109,15 +122,17 @@ int Preset_Init(int preset_slot) {
 	    ENV_ATTACK_RATE_DEFAULT,
 	    ENV_RELEASE_RATE_DEFAULT,
 	    ENV_DECAY_RATE_DEFAULT,
-	    SERIAL_CMD_ECHO_DEFAULT,
-	    MIDI_TX_POL_DEFAULT,
 	    MIDI_TX_EN_DEFAULT,
-		0
+	    VELOCITY_EN_DEFAULT
 	};
 
+	init_preset[47] = 0; // clear out checksum position before calculation
 
-    checksum = XOR_Checksum(init_preset, 48);
+    checksum = XOR_Checksum(init_preset, 47);
     init_preset[47] = checksum;
+
+    // store checksum byte
+    error_check = EEPROM_Write_Byte(preset_slot, &checksum);
 
 	for(int page = 0; page < 6; page++){
 
@@ -180,16 +195,16 @@ int Preset_Write(int preset_slot) {
     uint8_t checksum;
 
 	// copy synth parameters into buffer
-    memcpy(preset_buf, &SynthParameters, sizeof(Synth));
+    memcpy(preset_buf, &synth, sizeof(Synth));
 
-    // copy remaining system settings
-    preset_buf[44] = sys.serial_cmd_echo;
-    preset_buf[45] = sys.midi_tx_pol;
-    preset_buf[46] = sys.midi_tx_en;
+    // copy system velocity enable setting
+    preset_buf[46] = sys.velocity_enable;
+    preset_buf[47] = 0; // clear out checksum position before calculation
 
-    checksum = XOR_Checksum(preset_buf, 48);
+    checksum = XOR_Checksum(preset_buf, 47);
     preset_buf[47] = checksum;
 
+    // store checksum byte
     error_check = EEPROM_Write_Byte(preset_slot, &checksum);
 
 	for(int page = 0; page < 6; page++){
@@ -238,10 +253,10 @@ int Preset_Read(int preset_slot) {
     }
 
     // copy buffer data into synth parameters and system structures
-    memcpy(&SynthParameters, preset_buf, sizeof(Synth));
-    sys.serial_cmd_echo = preset_buf[44];
-    sys.midi_tx_pol = preset_buf[45];
-    sys.midi_tx_en = preset_buf[46];
+    memcpy(&synth, preset_buf, sizeof(Synth));
+
+    // copy system velocity enable setting
+    sys.velocity_enable = preset_buf[46];
 
     return 0;
 }

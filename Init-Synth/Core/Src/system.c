@@ -41,18 +41,19 @@ void System_Reset_Initialize(){
 
     // firmware version
     sys.major_version = 9;
-    sys.minor_version = 0;
-    sys.revision      = 1;
+    sys.minor_version = 3;
+    sys.revision      = 7;
 
 	// system controls
-	sys.serial_cmd_echo = 0;
-	sys.midi_tx_pol = 0;
-	sys.midi_tx_en = 0;
+	sys.serial_cmd_echo = SERIAL_CMD_ECHO_DEFAULT;
+	sys.midi_tx_pol     = MIDI_TX_POL_DEFAULT;
+	sys.midi_tx_en      = MIDI_TX_EN_DEFAULT;
 	sys.value_returned = 0;
 	sys.green_led_state = 0;
 	sys.red_led_state = 0;
 	sys.blink_counter = 0;
 	sys.write_protect = 0;
+	sys.reset_state = 0;
 
 	// communication buffers
 	sys.usb_vcp_buffer[64] = 0;
@@ -63,21 +64,34 @@ void System_Reset_Initialize(){
 	// communication status flags
 	sys.usb_data_present = 0;
 	sys.midi_data_present = 0;
+	sys.suppress_response = 0;
 
-	// midi variables
-	sys.note_status_bit = 0;
+    // step sequencer variables
+	sys.seq_note_buffer[16] = 0;
+    sys.seq_vel_buffer[16] = 0;
+    sys.tempo = 120;
+
+    // read stored MIDI channel from EEPROM
+    uint8_t midi_ch;
+    EEPROM_Read_Byte(MIDI_CHANNEL_ADDR, &midi_ch);
+
+    // midi variables
+    sys.midi_channel = midi_ch;
+    sys.dma_status_bit = 0;
 	sys.midi_note_input = 0;
 	sys.midi_note_velocity = 0;
 
 	sys.gate = 0;
-	sys.velocity_enable = 0;
+	sys.velocity_enable = VELOCITY_EN_DEFAULT;
 	sys.gpio_reg = 0;
+
+    DAC_Register_Init();
+
+    HAL_Delay(50);
 
 	HAL_GPIO_WritePin(RED_LED_PORT, RED_LED_PIN, SET); // red
 
 	HAL_GPIO_WritePin(GPIOB, GPIO_PIN_14, SET); // enable analog power supply
-
-	DAC_Register_Init();
 
 	GPIO_Register_Init();
 
@@ -90,6 +104,21 @@ void System_Reset_Initialize(){
 
 // ===========================================================================================================
 // system functions
+
+void System_Reset_Handler(){
+
+    sys.reset_state = 1;
+
+    HAL_TIM_Base_Start_IT(&htim6); // start LED timer
+
+    DAC_Shutdown();
+
+    HAL_GPIO_WritePin(GPIOB, GPIO_PIN_14, RESET); // disable analog power supply
+
+    NVIC_SystemReset();
+
+    return;
+}
 
 void Write_Protect_Control(){
 
@@ -116,6 +145,49 @@ void Gate_Control(){
 	sys.gpio_reg = GPIO_State_Change(GATE_PORT, sys.gpio_reg, GATE_PIN, sys.gate);
 
 	return;
+}
+
+int System_Settings_Readback() {
+
+    int error_check = 1;
+    const uint8_t sync_byte = 0x55;
+    const uint16_t data_length = 8 + 1;  // +1 for checksum byte
+
+    // create buffer with space for sync byte, length (2 bytes), data, and checksum
+    uint8_t return_data[data_length + 3];  // +3 for sync byte and 2 length bytes
+    int offset = 0;
+
+    // add sync byte
+    return_data[offset++] = sync_byte;
+
+    // add length (16-bit, big endian)
+    return_data[offset++] = (data_length >> 8) & 0xFF;
+    return_data[offset++] = data_length & 0xFF;
+
+    // copy firmware version
+    return_data[offset++] = sys.major_version;
+    return_data[offset++] = sys.minor_version;
+    return_data[offset++] = sys.revision;
+
+    // copy system parameters into buffer
+    return_data[offset++] = sys.serial_cmd_echo;
+    return_data[offset++] = sys.midi_tx_pol;
+    return_data[offset++] = sys.midi_tx_en;
+    return_data[offset++] = sys.write_protect;
+
+    // copy MIDI channel setting
+    return_data[offset++] = sys.midi_channel;
+
+    // calculate and add checksum
+    return_data[offset] = XOR_Checksum(return_data + 3, data_length - 1);  // skip sync and length bytes
+
+    error_check = CDC_Transmit_FS(return_data, data_length + 3); // transmit current preset values
+
+    if (sys.midi_tx_en == 1) { // send return message if enabled
+        error_check = HAL_UART_Transmit(&huart2, return_data, data_length + 3, 1000);
+    }
+
+    return error_check;
 }
 
 void Command_Response_Handler(int error_check, uint8_t command_byte, uint8_t address_byte, uint8_t data_byte){
@@ -169,19 +241,21 @@ int Command_Error_Check(ErrorCheckType checkType, int data, int max_value){
 // if an error is detected, blink red LED twice, blink green LED once if no error
 void Command_Blink_Status_LED(int error_check){
 
-	if(error_check == 1){
-		sys.red_led_state = 1;
-	}
-	else sys.green_led_state = 1;
+    if(error_check == 1){
+         sys.red_led_state = 1;
+    }
+    else sys.green_led_state = 1;
 
-	HAL_TIM_Base_Start_IT(&htim6); // start LED timer
+    HAL_TIM_Base_Start_IT(&htim6); // start LED timer
 
+    return;
 }
 
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim){
 
 	if(htim == &htim6){
 
+        // when an error is encountered, blink red LED twice
 		if(sys.red_led_state == 1) {
 
 	        if (sys.blink_counter < 4) {
@@ -194,6 +268,7 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim){
 	        }
 		}
 
+        // when command input successful, blink green LED once
 		if(sys.green_led_state == 1) {
 
 	        if (sys.blink_counter < 2) {
@@ -206,6 +281,30 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim){
 	        }
 		}
 
+		// when software reset is asserted, hold green LED on, and blink red LED 3 times
+        if(sys.reset_state == 1) {
+
+            HAL_GPIO_WritePin(GRN_LED_PORT, GRN_LED_PIN, SET);
+
+            if (sys.blink_counter < 6) {
+                HAL_GPIO_TogglePin(RED_LED_PORT, RED_LED_PIN);
+                sys.blink_counter++;
+            } else {
+                HAL_TIM_Base_Stop_IT(&htim6); // stop the timer
+                sys.reset_state = 0;
+                sys.blink_counter = 0;
+            }
+        }
+
+
+
 	}
 
+    if(htim == &htim7){
+
+        if(sys.red_led_state == 1);
+
+    }
+
+    return;
 }

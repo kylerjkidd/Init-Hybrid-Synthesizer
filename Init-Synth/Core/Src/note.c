@@ -22,22 +22,38 @@
  ******************************************************************************
  */
 
-#define ARM_MATH_CM4
-
 #include "dma.h"
-#include "arm_math.h"
 #include "i2s.h"
 #include "math.h"
 #include "stdint.h"
+#include "stdbool.h"
 
+#include "audiodac.h"
 #include "midi.h"
 #include "note.h"
 #include "serial.h"
 #include "synth.h"
 #include "system.h"
 
+Oscillator osc;
+
+// double buffer for DMA M_PIng-pong operation
+// each sample needs left and right channel data
+int16_t audio_buffer[BUFFER_SIZE * 2];
+
+// maximum signal intensity
+float max_amplitude = MAX_COUNTS;
+
+// Waveform state
+static Oscillator DAC_L; // oscillator 1
+static Oscillator DAC_R; // oscillator 2
+
 float Calculate_Frequency(float note_number) {
     return A4_FREQ * powf(2.0, (note_number - 69.0) / 12.0); // MIDI note number for A4 is 69
+}
+
+float Calculate_Degrees_to_Radian(int degrees) {
+    return M_PI * ((float)((degrees + 1) - 90) / 180.0f);
 }
 
 float Calculate_Modulation_Index(int intensity) {
@@ -58,7 +74,7 @@ float Calculate_Modulation_Index(int intensity) {
 
     } else if(intensity < 43) {
 
-        mod_index = 0.25 * (float)intensity + 2;
+        mod_index = 0.50 * (float)intensity + 5;
     }
 
     return mod_index;
@@ -78,171 +94,249 @@ float Calculate_Modulation_Ratio(int ratio) {
     return mod_ratio;
 }
 
-int16_t Synthesize_Sine_Wave_FM(float t, float freq, float mod_index, float harmonic_ratio) {
+// initialize waveform parameters
+void Set_Waveform_Parameters(Oscillator *osc, int type, float freq, float duty, uint32_t phi, float mod_index, float mod_ratio, int fm_enable) {
 
-    int16_t sample;
-    sample = 32767 * arm_sin_f32( (freq * TAU * t) + (mod_index * arm_sin_f32( freq * harmonic_ratio * TAU * t))); // sine wave formula
+    osc->type       = type;
+    osc->amplitude  = 0;
+    osc->frequency  = freq;
+    osc->duty       = duty;
+    osc->phase_accu = 0 + phi; // initialize with phase offset
 
-    return sample;
+    osc->mod_index  = mod_index;
+    osc->mod_ratio  = mod_ratio;
+    osc->fm_enable  = fm_enable;
+    osc->mod_phase_accu = 0; // uint32_t
+
+    // calculate modulator frequency based on carrier frequency and modulation ratio
+    osc->mod_frequency = freq * mod_ratio;
+
+    return;
 }
 
-int16_t Synthesize_Sine_Wave(float t, float freq) {
+// constants for phase calculations
+#define MAX_PHASE 0x80000000  // Directly specify the value
+#define PHASE_TO_FLOAT (2.0f * M_PI / (float)MAX_PHASE)
 
-    int16_t sample;
-    sample = 32767 * arm_sin_f32(freq * TAU * t); // sine wave formula
+// generate individual samples according to the phase and waveform parameters
+int16_t Generate_Sample(Oscillator *osc, uint32_t phase) {
+    float sample = 0.0f;
+    float osc_phase = 0.0f;
+    float phase_ratio;
 
-    return sample;
-}
+    // Calculate modulator phase if FM is enabled
+    float fm_mod = 0.0f;
+    if (osc->fm_enable) {
+        // Update modulator phase accumulator
+        float mod_phase = (float)osc->mod_phase_accu * PHASE_TO_FLOAT;
+        fm_mod = osc->mod_index * sinf(mod_phase);
 
-int16_t Synthesize_Pulse_Wave(float t, float freq, float duty_cycle) {
-
-    int16_t sample;
-    float phase = fmodf(t * freq, 1.0); // phase of the wave
-    sample = 32767 * ((phase < duty_cycle) ? 1.0 : -1.0); // square wave formula with adjustable duty cycle
-
-    return sample;
-}
-
-int16_t Synthesize_Triangle_Wave(float t, float freq) {
-
-    int16_t sample;
-    float phase = fmodf(t * freq, 1.0); // phase of the wave
-
-    // triangle wave formula
-    if (phase < 0.25)
-        sample = 32767 * (phase * 4.0);
-    else if (phase < 0.75)
-        sample = 32767 * (2.0 - (phase * 4.0));
-    else
-        sample = 32767 * ((phase - 1.0) * 4.0);
-
-    return sample;
-}
-
-int16_t Synthesize_Sawtooth_Wave(float t, float freq) {
-
-    int16_t sample;
-    sample = 32767 * fmodf(t * freq, 1.0) * 2.0 - 32767; // sawtooth wave formula
-
-    return sample;
-}
-
-int Waveform_Synthesis_Handler(int midi_note, int velocity) {
-
-    HAL_StatusTypeDef res;
-    int16_t signal[sample_rate];
-    const int nsamples = sample_rate;
-
-    int offset1 = (SynthParameters.note_offset1 - 12);
-    int offset2 = (SynthParameters.note_offset2 - 12);
-
-    float duty1 = ((float) SynthParameters.duty_cycle1 + 1) / 100;
-    float duty2 = ((float) SynthParameters.duty_cycle2 + 1) / 100;
-
-    float detune1 = ((float) SynthParameters.detune_osc1 - 100) / 100;
-    float detune2 = ((float) SynthParameters.detune_osc2 - 100) / 100;
-
-    float mod_index1 = Calculate_Modulation_Index(SynthParameters.fm_mod_index1);
-    float mod_index2 = Calculate_Modulation_Index(SynthParameters.fm_mod_index2);
-
-    float mod_ratio1 = Calculate_Modulation_Ratio(SynthParameters.fm_harmonic1);
-    float mod_ratio2 = Calculate_Modulation_Ratio(SynthParameters.fm_harmonic2);
-
-    float freq1 = Calculate_Frequency(midi_note + offset1 + detune1);
-    float freq2 = Calculate_Frequency(midi_note + offset2 + detune2);
-
-    // even indices (signal[i]) represent the left channel of the DAC (Oscillator 1)
-    // odd indices  (signal[i+1]) represent the right channel of the DAC (Oscillator 2)
-    // this allows the production of two distinctly programmable waveforms with one audio DAC
-
-    int i = 0;
-    while (i < nsamples) {
-        float t = ((float) i / 2.0) / ((float) nsamples);
-
-        // oscillator 1 handler
-        switch (SynthParameters.oscillator1) {
-           case 0:
-               signal[i] = 0; // oscillator disabled
-               break;
-           case 1:
-
-               if(SynthParameters.fm1_enable){ // if FM is enabled, sine output will be modulated
-
-                    signal[i] = Synthesize_Sine_Wave_FM(t, freq1, mod_index1, mod_ratio1);
-               }
-               else signal[i] = Synthesize_Sine_Wave(t, freq1);
-
-               break;
-           case 2:
-               signal[i] = Synthesize_Pulse_Wave(t, freq1, duty1);
-               break;
-           case 3:
-               signal[i] = Synthesize_Triangle_Wave(t, freq1);
-               break;
-           case 4:
-               signal[i] = Synthesize_Sawtooth_Wave(t, freq1);
-               //signal[i] = Synthesize_Sawtooth_Wave(t, 440);
-               break;
-           default:
-               return 1;
-        }
-
-        //signal[i] = signal[i]*(velocity/127); // adjust intensity per velocity
-
-        // oscillator 2 handler
-        switch (SynthParameters.oscillator2) {
-           case 0:
-               signal[i+1] = 0; // oscillator disabled
-               break;
-           case 1:
-
-               if(SynthParameters.fm2_enable){ // if FM is enabled, sine output will be modulated
-
-                    signal[i+1] = Synthesize_Sine_Wave_FM(t, freq2, mod_index2, mod_ratio2);
-               }
-               else signal[i+1] = Synthesize_Sine_Wave(t, freq2);
-
-               break;
-           case 2:
-               signal[i+1] = Synthesize_Pulse_Wave(t, freq2, duty2);
-               break;
-           case 3:
-               signal[i+1] = Synthesize_Triangle_Wave(t, freq2);
-               break;
-           case 4:
-               signal[i+1] = Synthesize_Sawtooth_Wave(t, freq2);
-               //signal[i+1] = Synthesize_Sawtooth_Wave(t, 440);
-               break;
-           default:
-               return 1;
-        }
-
-        //signal[i+1] = signal[i+1]*(velocity/127); // adjust intensity per velocity
-
-        i += 2;
+        // Advance modulator phase accumulator
+        osc->mod_phase_accu += (uint32_t)((float)MAX_PHASE * osc->mod_frequency / SAMPLE_RATE);
     }
 
-    // while a key is held, the audio DAC will output the generated waveforms on loop
-    while (sys.note_status_bit == 1) {
+    // Apply FM modulation to the carrier phase if enabled
+    float modified_phase;
+    if (osc->fm_enable) {
+        modified_phase = osc_phase + fm_mod;
+    } else {
+        modified_phase = (float)phase * PHASE_TO_FLOAT;
+    }
 
-        res = HAL_I2S_Transmit(&hi2s2, (uint16_t*) signal, nsamples, 1000);
-        if (res != HAL_OK) {
-            return 1;
-        }
+    osc_phase = modified_phase;
+    phase_ratio = (float)phase / (float)MAX_PHASE;
 
-        // check for note off command in either MIDI or USB buffer
-        if (sys.midi_data_present == 1) {
-            MIDI_Decode_Handler();
+    // Rest of the switch statement remains the same
+    switch (osc->type) {
+        case 0: // oscillator disabled
+            sample = 0;
             break;
+
+        case 1: // sine wave with FM
+            if (osc->fm_enable) {
+                sample = sinf(modified_phase);
+            } else {
+                sample = sinf(osc_phase);
+            }
+            break;
+
+        case 2: // PWM
+            sample = (fmodf(phase_ratio, 1.0f) < osc->duty) ? 1.0f : -1.0f;
+            break;
+
+        case 3: // triangle
+            sample = 2.0f * fabsf(2.0f * (phase_ratio - floorf(phase_ratio + 0.5f))) - 1.0f;
+            break;
+
+        case 4: // sawtooth
+            sample = 2.0f * (phase_ratio - floorf(phase_ratio + 0.5f));
+            break;
+
+        case 5: // trapezoidal wave
+            float trap_phase = fmodf(phase_ratio, 1.0f);
+            float ramp_time = 0.25f;  // 25% for each ramp (rise/fall)
+            float plateau_time = 0.25f; // 25% for each plateau (high/low)
+
+            if (trap_phase < ramp_time) { // rising edge
+                sample = -1.0f + (trap_phase / ramp_time) * 2.0f;
+            } else if (trap_phase < (ramp_time + plateau_time)) { // top plateau
+                sample = 1.0f;
+            } else if (trap_phase < (ramp_time + plateau_time + ramp_time)) { // falling edge
+                float fall_phase = trap_phase - (ramp_time + plateau_time);
+                sample = 1.0f - (fall_phase / ramp_time) * 2.0f;
+            } else { // bottom plateau
+                sample = -1.0f;
+            }
+            break;
+
+        case 6: // trisaw wave (triangle-sawtooth hybrid)
+            float tri_amount = osc->duty; // blend factor between triangle (0.0) and saw (1.0)
+            float triangle = 2.0f * fabsf(2.0f * (phase_ratio - floorf(phase_ratio + 0.5f))) - 1.0f;
+            float saw = 2.0f * (phase_ratio - floorf(phase_ratio + 0.5f));
+            sample = (triangle * (1.0f - tri_amount)) + (saw * tri_amount);
+            break;
+    }
+
+    return (int16_t)(sample * max_amplitude * osc->amplitude);
+}
+
+// load DMA buffer with audio samples
+void Fill_Buffer(uint16_t *i2s_buffer, Oscillator *L_osc, Oscillator *R_osc) {
+
+    static float ramp_increment = 1.0f / (BUFFER_SIZE * 4); // ramp up over 4 buffer fills
+    static float ramp_decrement = 1.0f / (BUFFER_SIZE * 4); // ramp down over 2 buffer fills
+
+    // start from last accumulated phases
+    uint32_t L_phase = L_osc->phase_accu;
+    uint32_t R_phase = R_osc->phase_accu;
+
+    // calculate phase increment per cycle
+    uint32_t L_phase_increment = (uint32_t)((L_osc->frequency * MAX_PHASE) / SAMPLE_RATE);
+    uint32_t R_phase_increment = (uint32_t)((R_osc->frequency * MAX_PHASE) / SAMPLE_RATE);
+
+    for (int i = 0; i < BUFFER_SIZE/2; i++)
+    {
+
+        if(sys.dma_status_bit == 1){
+            // gradually ramp amplitude up on new note input
+            L_osc->amplitude = fminf(L_osc->amplitude + ramp_increment, 1.0f);
+            R_osc->amplitude = fminf(R_osc->amplitude + ramp_increment, 1.0f);
+        }
+        else {
+            // begin to fade out on note release
+            L_osc->amplitude = fmaxf(L_osc->amplitude - ramp_decrement, 0.0f);
+            R_osc->amplitude = fmaxf(R_osc->amplitude - ramp_decrement, 0.0f);
         }
 
-        if (sys.usb_data_present == 1) {
-            Serial_Command_Handler();
-            break;
-        }
+        int16_t left_sample  = Generate_Sample(L_osc, L_phase);
+        int16_t right_sample = Generate_Sample(R_osc, R_phase);
+
+        // add phase increment
+        L_phase += L_phase_increment;
+        R_phase += R_phase_increment;
+
+        // load samples into buffer
+        i2s_buffer[i*2]     = left_sample;
+        i2s_buffer[i*2 + 1] = right_sample;
 
     }
 
-    return 0;
+    // store the accumulated phases for the next buffer
+    L_osc->phase_accu = L_phase;
+    R_osc->phase_accu = R_phase;
+
+    return;
 }
 
+void Start_Synth() {
+
+    // initialize on new input
+    if (!sys.dma_status_bit) {
+
+        // modify intensity per velocity input if enabled
+        if(sys.velocity_enable == 1){
+            max_amplitude = MAX_COUNTS * (float)sys.midi_note_velocity/127.0f;
+        } else {
+            max_amplitude = MAX_COUNTS;
+        }
+
+        // oscillator semitone offset (-12 to +12 steps)
+        int offset1 = (synth.note_offset1 - 12);
+        int offset2 = (synth.note_offset2 - 12);
+
+        // oscillator detune (-100 to +100 cents)
+        float detune1 = ((float) synth.detune_osc1 - 100) / 100;
+        float detune2 = ((float) synth.detune_osc2 - 100) / 100;
+
+        // PWM duty cycle (1-100%)
+        float duty1 = ((float) synth.duty_cycle1 + 1) / 100;
+        float duty2 = ((float) synth.duty_cycle2 + 1) / 100;
+
+        // phase offset (-90 to +90 degrees)
+        uint32_t phi1 = (uint32_t)((synth.phi_osc1 * M_PI / 180.0f) * MAX_PHASE / (2.0f * M_PI));
+        uint32_t phi2 = (uint32_t)((synth.phi_osc2 * M_PI / 180.0f) * MAX_PHASE / (2.0f * M_PI));
+
+        // FM modulation index (intensity)
+        float mod_index1 = Calculate_Modulation_Index(synth.fm_mod_index1);
+        float mod_index2 = Calculate_Modulation_Index(synth.fm_mod_index2);
+
+        // FM carrier/modulator frequency ratio
+        float mod_ratio1 = Calculate_Modulation_Ratio(synth.fm_harmonic1);
+        float mod_ratio2 = Calculate_Modulation_Ratio(synth.fm_harmonic2);
+
+        // oscillator frequency (Hz)
+        float freq1 = Calculate_Frequency(sys.midi_note_input + offset1 + detune1);
+        float freq2 = Calculate_Frequency(sys.midi_note_input + offset2 + detune2);
+
+        // initialize both channel parameters
+        Set_Waveform_Parameters(&DAC_L, synth.oscillator1, freq1, duty1, phi1, mod_index1, mod_ratio1, synth.fm1_enable);
+        Set_Waveform_Parameters(&DAC_R, synth.oscillator2, freq2, duty2, phi2, mod_index2, mod_ratio2, synth.fm2_enable);
+
+        // initialize the buffer
+        Fill_Buffer((uint16_t*)&audio_buffer[0],           &DAC_L, &DAC_R);
+        Fill_Buffer((uint16_t*)&audio_buffer[BUFFER_SIZE], &DAC_L, &DAC_R);
+
+        sys.dma_status_bit = 1;
+
+    }
+
+    HAL_I2S_Transmit_DMA(&hi2s2, (uint16_t*)audio_buffer, BUFFER_SIZE * 2);
+
+    return;
+}
+
+void Stop_Synth() {
+
+    // clear status bit to begin fade-out
+    sys.dma_status_bit = 0;
+
+    // wait for two buffers to complete playing
+    HAL_Delay(BUFFER_SIZE * 4 / 32);  // assuming 32kHz sample rate
+
+    HAL_I2S_DMAStop(&hi2s2);
+
+    // Clear the buffer
+    for(int i = 0; i < BUFFER_SIZE * 2; i++) {
+        audio_buffer[i] = 0;
+    }
+
+    return;
+}
+
+// DMA complete transfer callback
+void HAL_I2S_TxCpltCallback(I2S_HandleTypeDef *hi2s) {
+
+    // fill first half of buffer
+    Fill_Buffer((uint16_t*)&audio_buffer[0], &DAC_L, &DAC_R);
+
+    return;
+}
+
+// DMA half transfer callback
+void HAL_I2S_TxHalfCpltCallback(I2S_HandleTypeDef *hi2s) {
+
+    // fill second half of buffer
+    Fill_Buffer((uint16_t*)&audio_buffer[BUFFER_SIZE], &DAC_L, &DAC_R);
+
+    return;
+}

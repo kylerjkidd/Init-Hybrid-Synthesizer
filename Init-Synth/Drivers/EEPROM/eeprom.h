@@ -33,6 +33,8 @@
 
 // EEPROM ADDRESS (8bits)
 #define EEPROM_ADDR 0xA0
+#define PRESET_ADDR 0xA0
+#define SEQUENCER_ADDR 0xA2
 
 // define the page size and number of pages
 #define PAGE_SIZE    8     // in bytes

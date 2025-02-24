@@ -132,12 +132,12 @@ int Preset_Init(int preset_slot) {
     init_preset[47] = checksum;
 
     // store checksum byte
-    error_check = EEPROM_Write_Byte(preset_slot, &checksum);
+    error_check = EEPROM_Write_Byte(PRESET_BLOCK, preset_slot, &checksum);
 
 	for(int page = 0; page < 6; page++){
 
 		memcpy(page_buf, &init_preset[8 * page], 8); // copy one page of data from buffer
-		error_check = EEPROM_Write_Page(PAGE_OFFSET + (preset_slot * 6) + page, page_buf);
+		error_check = EEPROM_Write_Page(PRESET_BLOCK, PAGE_OFFSET + (preset_slot * 6) + page, page_buf);
 
 		if(error_check != 0){
 			return 1;
@@ -146,7 +146,7 @@ int Preset_Init(int preset_slot) {
 	}
 
 	// read checksum for EEPROM slot used and verify output
-	if(checksum == Readback_Checksum(preset_slot)){
+	if(checksum == Readback_Checksum(PRESET_BLOCK, preset_slot)){
 		error_check = 0;
 	}
 
@@ -205,12 +205,12 @@ int Preset_Write(int preset_slot) {
     preset_buf[47] = checksum;
 
     // store checksum byte
-    error_check = EEPROM_Write_Byte(preset_slot, &checksum);
+    error_check = EEPROM_Write_Byte(PRESET_BLOCK, preset_slot, &checksum);
 
 	for(int page = 0; page < 6; page++){
 
 		memcpy(page_buf, &preset_buf[8 * page], 8); // copy one page of data from buffer
-		error_check = EEPROM_Write_Page(PAGE_OFFSET + (preset_slot * 6) + page, page_buf);
+		error_check = EEPROM_Write_Page(PRESET_BLOCK, PAGE_OFFSET + (preset_slot * 6) + page, page_buf);
 
 		if(error_check != 0){
 			return 1;
@@ -219,7 +219,7 @@ int Preset_Write(int preset_slot) {
 	}
 
 	// read checksum for EEPROM slot used and verify output
-	if(checksum == Readback_Checksum(preset_slot)){
+	if(checksum == Readback_Checksum(PRESET_BLOCK, preset_slot)){
 		error_check = 0;
 	}
 
@@ -233,14 +233,14 @@ int Preset_Read(int preset_slot) {
     uint8_t checksum;
 
     // readback stored checksum
-    if(EEPROM_Read_Byte(preset_slot, &checksum) != 0){
+    if(EEPROM_Read_Byte(PRESET_BLOCK, preset_slot, &checksum) != 0){
     	return 1;
     }
 
     // read all pages back into the buffer
     for (int page = 0; page < 6; page++) {
 
-        if (EEPROM_Read_Page(PAGE_OFFSET + (preset_slot * 6) + page, page_buf) != 0) {
+        if (EEPROM_Read_Page(PRESET_BLOCK, PAGE_OFFSET + (preset_slot * 6) + page, page_buf) != 0) {
             return 1; // error during EEPROM read
         }
 

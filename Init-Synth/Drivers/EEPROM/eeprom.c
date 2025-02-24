@@ -28,23 +28,26 @@
 
 #include "eeprom.h"
 
-uint8_t Readback_Checksum(int preset_slot) {
+uint8_t Readback_Checksum(uint8_t data_block, int data_slot) {
 
+    uint8_t block_address = data_block ? SEQUENCER_ADDR : PRESET_ADDR;
     uint8_t i2c_buf[1];
-    uint8_t checksum_address = (0x3F + (0x30 * preset_slot));
+    uint8_t checksum_address = (0x3F + (0x30 * data_slot));
 
-    HAL_I2C_Mem_Read(&hi2c3, EEPROM_ADDR, checksum_address, I2C_MEMADD_SIZE_8BIT, i2c_buf, 1, 10);
+    HAL_I2C_Mem_Read(&hi2c3, block_address, checksum_address, I2C_MEMADD_SIZE_8BIT, i2c_buf, 1, 10);
 
     return i2c_buf[0];
 }
 
-int EEPROM_Write_Page(int page_number, uint8_t *data) {
+int EEPROM_Write_Page(uint8_t data_block, int page_number, uint8_t *data) {
+
+    uint8_t block_address = data_block ? SEQUENCER_ADDR : PRESET_ADDR;
 
     // calculate page start address
     uint8_t start_address = page_number * PAGE_SIZE;
 
     // write page data
-    HAL_StatusTypeDef result = HAL_I2C_Mem_Write(&hi2c3, EEPROM_ADDR, start_address, I2C_MEMADD_SIZE_8BIT, data, PAGE_SIZE, 10);
+    HAL_StatusTypeDef result = HAL_I2C_Mem_Write(&hi2c3, block_address, start_address, I2C_MEMADD_SIZE_8BIT, data, PAGE_SIZE, 10);
 
     // wait for EEPROM write cycle to complete (typically 5ms)
     HAL_Delay(5);
@@ -52,21 +55,25 @@ int EEPROM_Write_Page(int page_number, uint8_t *data) {
     return (result == HAL_OK) ? 0 : 1;
 }
 
-int EEPROM_Read_Page(int page_number, uint8_t *data) {
+int EEPROM_Read_Page(uint8_t data_block, int page_number, uint8_t *data) {
+
+    uint8_t block_address = data_block ? SEQUENCER_ADDR : PRESET_ADDR;
 
     // calculate page start address
     uint8_t start_address = page_number * PAGE_SIZE;
 
     // read page data
-    HAL_StatusTypeDef result = HAL_I2C_Mem_Read(&hi2c3, EEPROM_ADDR, start_address, I2C_MEMADD_SIZE_8BIT, data, PAGE_SIZE, 10);
+    HAL_StatusTypeDef result = HAL_I2C_Mem_Read(&hi2c3, block_address, start_address, I2C_MEMADD_SIZE_8BIT, data, PAGE_SIZE, 10);
 
     return (result == HAL_OK) ? 0 : 1;
 }
 
-int EEPROM_Write_Byte(uint8_t byte_address, uint8_t *data) {
+int EEPROM_Write_Byte(uint8_t data_block, uint8_t byte_address, uint8_t *data) {
+
+    uint8_t block_address = data_block ? SEQUENCER_ADDR : PRESET_ADDR;
 
     // write byte data
-    HAL_StatusTypeDef result = HAL_I2C_Mem_Write(&hi2c3, EEPROM_ADDR, byte_address, I2C_MEMADD_SIZE_8BIT, data, 1, 10);
+    HAL_StatusTypeDef result = HAL_I2C_Mem_Write(&hi2c3, block_address, byte_address, I2C_MEMADD_SIZE_8BIT, data, 1, 10);
 
     // wait for EEPROM write cycle to complete (typically 5ms)
     HAL_Delay(5);
@@ -74,10 +81,12 @@ int EEPROM_Write_Byte(uint8_t byte_address, uint8_t *data) {
     return (result == HAL_OK) ? 0 : 1;
 }
 
-int EEPROM_Read_Byte(uint8_t byte_address, uint8_t *data) {
+int EEPROM_Read_Byte(uint8_t data_block, uint8_t byte_address, uint8_t *data) {
+
+    uint8_t block_address = data_block ? SEQUENCER_ADDR : PRESET_ADDR;
 
     // read byte data
-    HAL_StatusTypeDef result = HAL_I2C_Mem_Read(&hi2c3, EEPROM_ADDR, byte_address, I2C_MEMADD_SIZE_8BIT, data, 1, 10);
+    HAL_StatusTypeDef result = HAL_I2C_Mem_Read(&hi2c3, block_address, byte_address, I2C_MEMADD_SIZE_8BIT, data, 1, 10);
 
     return (result == HAL_OK) ? 0 : 1;
 }

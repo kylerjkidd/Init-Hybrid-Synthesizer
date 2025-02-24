@@ -73,7 +73,7 @@ void System_Reset_Initialize(){
 
     // read stored MIDI channel from EEPROM
     uint8_t midi_ch;
-    EEPROM_Read_Byte(MIDI_CHANNEL_ADDR, &midi_ch);
+    EEPROM_Read_Byte(SYSTEM_BLOCK, MIDI_CHANNEL_ADDR, &midi_ch);
 
     // midi variables
     sys.midi_channel = midi_ch;

@@ -37,6 +37,5 @@ int Preset_Write(int preset_slot);
 int Preset_Read(int preset_slot);
 
 uint8_t XOR_Checksum(uint8_t *data, int length);
-uint8_t Readback_Checksum(int preset_slot);
 
 #endif /* INC_PRESET_H_ */

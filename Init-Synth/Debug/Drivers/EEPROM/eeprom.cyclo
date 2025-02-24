@@ -1,5 +1,5 @@
-../Drivers/EEPROM/eeprom.c:31:9:Readback_Checksum	1
-../Drivers/EEPROM/eeprom.c:41:5:EEPROM_Write_Page	1
-../Drivers/EEPROM/eeprom.c:55:5:EEPROM_Read_Page	1
-../Drivers/EEPROM/eeprom.c:66:5:EEPROM_Write_Byte	1
-../Drivers/EEPROM/eeprom.c:77:5:EEPROM_Read_Byte	1
+../Drivers/EEPROM/eeprom.c:31:9:Readback_Checksum	2
+../Drivers/EEPROM/eeprom.c:42:5:EEPROM_Write_Page	2
+../Drivers/EEPROM/eeprom.c:58:5:EEPROM_Read_Page	2
+../Drivers/EEPROM/eeprom.c:71:5:EEPROM_Write_Byte	2
+../Drivers/EEPROM/eeprom.c:84:5:EEPROM_Read_Byte	2

@@ -824,7 +824,7 @@ int Sequencer_Command_Handler(int address, int data) {
                 error_check = 1;
             } else {
                 sys.midi_channel = data;
-                error_check = EEPROM_Write_Byte(MIDI_CHANNEL_ADDR, &byte);
+                error_check = EEPROM_Write_Byte(SYSTEM_BLOCK, MIDI_CHANNEL_ADDR, &byte);
             }
 
             return error_check;
@@ -943,7 +943,7 @@ int System_Command_Handler(int address, int data) {
             if (sys.write_protect == 1) {
                 error_check = 1;
             } else {
-                error_check = EEPROM_Write_Byte(HARDWARE_REV_ADDR, &byte);
+                error_check = EEPROM_Write_Byte(SYSTEM_BLOCK, HARDWARE_REV_ADDR, &byte);
             }
 
             return error_check;
@@ -954,7 +954,7 @@ int System_Command_Handler(int address, int data) {
             if (sys.write_protect == 1) {
                 error_check = 1;
             } else {
-                error_check = EEPROM_Write_Byte(SERIAL_NUMBER_ADDR, &byte);
+                error_check = EEPROM_Write_Byte(SYSTEM_BLOCK, SERIAL_NUMBER_ADDR, &byte);
             }
 
             return error_check;
@@ -1000,13 +1000,13 @@ void System_Read_Version(int value) {
             break;
         case '2': // hardware revision
 
-            EEPROM_Read_Byte(HARDWARE_REV_ADDR, &read_data);
+            EEPROM_Read_Byte(SYSTEM_BLOCK, HARDWARE_REV_ADDR, &read_data);
             snprintf((char *)return_data, sizeof(return_data), "HW-REV-%c", read_data);
 
             break;
         case '3': // serial number
 
-            EEPROM_Read_Byte(SERIAL_NUMBER_ADDR, &read_data);
+            EEPROM_Read_Byte(SYSTEM_BLOCK, SERIAL_NUMBER_ADDR, &read_data);
             snprintf((char *)return_data, sizeof(return_data), "INIT-%03d", read_data);
 
             break;

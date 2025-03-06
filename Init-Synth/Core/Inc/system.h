@@ -35,29 +35,33 @@
 // ===========================================================================================================
 // pin definitions
 
+// status LED
 #define RED_LED_PORT GPIOA
 #define RED_LED_PIN  GPIO_PIN_10
 
+// command response LED
 #define GRN_LED_PORT GPIOA
 #define GRN_LED_PIN  GPIO_PIN_9
 
+// MIDI indicator LED
+#define ORG_LED_PORT 0
+#define ORG_LED_PIN  0
+
+// test point
 #define TP0_PORT GPIOB
 #define TP0_PIN  GPIO_PIN_5
 
+// EEPROM write protect
 #define WRITE_PROTECT_PORT GPIOC
 #define WRITE_PROTECT_PIN  GPIO_PIN_7
 
 // gate signal
 #define GATE_PORT 0
-#define GATE_PIN 3
+#define GATE_PIN 1
 
 // pin used to re-enumerate USB interface (for debug)
-#define USB_RENUM_PORT GPIOB
-#define USB_RENUM_PIN  GPIO_PIN_5
-
-// pin used to re-enumerate USB interface (for debug)
-//#define USB_RENUM_PORT GPIOA
-//#define USB_RENUM_PIN  GPIO_PIN_8
+#define USB_RENUM_PORT GPIOA
+#define USB_RENUM_PIN  GPIO_PIN_8
 
 // toggle polarity of MIDI UART output
 #define MIDI_TX_POL_PORT 0
@@ -65,7 +69,7 @@
 
 // enable transmit out of MIDI port
 #define MIDI_TX_EN_PORT 0
-#define MIDI_TX_EN_PIN 0
+#define MIDI_TX_EN_PIN 3
 
 // ===========================================================================================================
 // conditional check option declaration

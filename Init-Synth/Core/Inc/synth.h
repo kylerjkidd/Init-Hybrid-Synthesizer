@@ -102,22 +102,6 @@
 // ===========================================================================================================
 // pin definitions
 
-// gate signal
-//#define GATE_PORT 0
-//#define GATE_PIN 3
-
-// toggle polarity of MIDI UART output
-//#define MIDI_TX_POL_PORT 0
-//#define MIDI_TX_POL_PIN 3
-
-// enable transmit out of MIDI port
-//#define MIDI_TX_EN_PORT 0
-//#define MIDI_TX_EN_PIN 4
-
-// gate signal
-//#define GATE_PORT GPIOA
-//#define GATE_PIN GPIO_PIN_8
-
 // chip select for mixer 1
 #define CS0_PORT GPIOA
 #define CS0_PIN GPIO_PIN_5
@@ -164,47 +148,51 @@
 
 // chip enable (active low) for filter mod source switch
 #define VCF_CV_SW_PORT 1
-#define VCF_CV_SW_PIN 2
+#define VCF_CV_SW_PIN 3
 
 // switch input for filter mod source
 #define VCF_SEL_PORT 1
-#define VCF_SEL_PIN 1
+#define VCF_SEL_PIN 4
 
 // chip enable (active low) for LFO output switch
-#define LFO_EN_PORT 1
-#define LFO_EN_PIN 7
+#define LFO_EN_PORT 0
+#define LFO_EN_PIN 6
 
 // switch input for LFO output select
-#define LFO_SEL_PORT 1
-#define LFO_SEL_PIN 6
+#define LFO_SEL_PORT 0
+#define LFO_SEL_PIN 7
 
 // chip enable (active low) for VCA mod source switch
-#define VCA_CV_SW_PORT 0
-#define VCA_CV_SW_PIN 7
+#define VCA_CV_SW_PORT 1
+#define VCA_CV_SW_PIN 6
 
 // switch input for VCA mod source select
 #define VCA_SEL_PORT 1
-#define VCA_SEL_PIN 0
+#define VCA_SEL_PIN 5
 
 // chip enable (active low) for VCA bypass switch
 #define VCA_BYP_SW_PORT 0
-#define VCA_BYP_SW_PIN 6
+#define VCA_BYP_SW_PIN 5
 
 // switch input for VCA bypass select
 #define VCA_BYP_PORT 0
-#define VCA_BYP_PIN 5
+#define VCA_BYP_PIN 4
 
 // chip enable (active low) for ENV switches
 #define ENV_EN_PORT 1
-#define ENV_EN_PIN 5
+#define ENV_EN_PIN 0
 
 // switch input for ENV loop select
 #define ENV_LP_PORT 1
-#define ENV_LP_PIN 4
+#define ENV_LP_PIN 1
 
 // switch input for ENV output polarity select
 #define ENV_POL_PORT 1
-#define ENV_POL_PIN 3
+#define ENV_POL_PIN 2
+
+// headphone amplifier shutdown pin (active low)
+#define AUDIO_OUT_PORT 1
+#define AUDIO_OUT_PIN 7
 
 // ===========================================================================================================
 // synth parameters struct declaration

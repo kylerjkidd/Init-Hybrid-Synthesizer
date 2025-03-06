@@ -197,6 +197,9 @@ int Synth_Initialize_Preset() {
     synth.env_release_rate    = ENV_RELEASE_RATE_DEFAULT;
     synth.env_decay_rate      = ENV_DECAY_RATE_DEFAULT;
 
+    // velocity enable
+    sys.velocity_enable       = VELOCITY_EN_DEFAULT;
+
     Mixer_Digital_Pot_Control();
 
     Filter_Mod_Source_Control();

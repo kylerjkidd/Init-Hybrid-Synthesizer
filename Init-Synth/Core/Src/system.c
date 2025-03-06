@@ -41,8 +41,8 @@ void System_Reset_Initialize(){
 
     // firmware version
     sys.major_version = 9;
-    sys.minor_version = 3;
-    sys.revision      = 7;
+    sys.minor_version = 4;
+    sys.revision      = 0;
 
 	// system controls
 	sys.serial_cmd_echo = SERIAL_CMD_ECHO_DEFAULT;
@@ -82,7 +82,6 @@ void System_Reset_Initialize(){
 	sys.midi_note_velocity = 0;
 
 	sys.gate = 0;
-	sys.velocity_enable = VELOCITY_EN_DEFAULT;
 	sys.gpio_reg = 0;
 
     DAC_Register_Init();

@@ -127,6 +127,7 @@ int main(void)
     Synth_Reset_Initialize();
 
     HAL_UART_Receive_IT(&huart2, sys.temp_buf, 1); // set up interrupt for MIDI/serial input
+    //HAL_UART_Receive_IT(&huart2, sys.temp_buf, 3); // set up interrupt for MIDI/serial input
 
     uint8_t data[] = "INIT-READY\n";
     HAL_UART_Transmit(&huart2, data, 10, 1000);

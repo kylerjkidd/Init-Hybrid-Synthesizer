@@ -282,6 +282,7 @@ void Digital_Pot_Wiper_Set(int pot_address, int wiper_code, int invert);
 void Synth_Reset_Initialize();
 
 int Synth_Initialize_Preset();
+void Audio_Output_Control();
 
 void Mixer_Digital_Pot_Control();
 

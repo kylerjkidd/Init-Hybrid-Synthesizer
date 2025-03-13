@@ -114,6 +114,7 @@ typedef struct {
 	uint8_t midi_buf[3];
 	uint8_t temp_buf[3];
 	int temp_buf_index;
+	int expected_bytes;
 
 	// communication status flags
 	int usb_data_present;
@@ -132,6 +133,7 @@ typedef struct {
 	int midi_note_velocity;
 
 	// synth controls
+	int audio_out;
 	int gate;
 	int velocity_enable;
 	uint16_t gpio_reg;

@@ -32,7 +32,14 @@
 #include "system.h"
 
 // EEPROM ADDRESS (8bits)
-#define EEPROM_ADDR 0xA0
+#define PRESET_ADDR 0xA0
+#define SEQUENCER_ADDR 0xA2
+
+typedef enum {
+    SYSTEM_BLOCK    = 0,  // system storage
+    PRESET_BLOCK    = 0,  // preset storage
+    SEQUENCER_BLOCK = 1,  // sequencer storage
+} EEPROM_Blocks;
 
 // define the page size and number of pages
 #define PAGE_SIZE    8     // in bytes
@@ -42,9 +49,12 @@
 // ===========================================================================================================
 // function definitions
 
-int EEPROM_Write_Page(int page_number, uint8_t *data);
-int EEPROM_Read_Page(int page_number, uint8_t *data);
-int EEPROM_Write_Byte(uint8_t byte_address, uint8_t *data);
-int EEPROM_Read_Byte(uint8_t byte_address, uint8_t *data);
+uint8_t Readback_Checksum(uint8_t data_block, int data_slot);
+
+int EEPROM_Write_Page(uint8_t data_block, int page_number, uint8_t *data);
+int EEPROM_Read_Page(uint8_t data_block, int page_number, uint8_t *data);
+
+int EEPROM_Write_Byte(uint8_t data_block, uint8_t byte_address, uint8_t *data);
+int EEPROM_Read_Byte(uint8_t data_block, uint8_t byte_address, uint8_t *data);
 
 #endif /* EEPROM_EEPROM_H_ */

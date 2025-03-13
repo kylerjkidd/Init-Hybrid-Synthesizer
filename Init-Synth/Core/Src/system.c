@@ -41,8 +41,8 @@ void System_Reset_Initialize(){
 
     // firmware version
     sys.major_version = 9;
-    sys.minor_version = 3;
-    sys.revision      = 7;
+    sys.minor_version = 4;
+    sys.revision      = 0;
 
 	// system controls
 	sys.serial_cmd_echo = SERIAL_CMD_ECHO_DEFAULT;
@@ -60,6 +60,7 @@ void System_Reset_Initialize(){
 	sys.midi_buf[3] = 0;
 	sys.temp_buf[3] = 0;
 	sys.temp_buf_index = 0;
+	sys.expected_bytes = 0;
 
 	// communication status flags
 	sys.usb_data_present = 0;
@@ -73,7 +74,7 @@ void System_Reset_Initialize(){
 
     // read stored MIDI channel from EEPROM
     uint8_t midi_ch;
-    EEPROM_Read_Byte(MIDI_CHANNEL_ADDR, &midi_ch);
+    EEPROM_Read_Byte(SYSTEM_BLOCK, MIDI_CHANNEL_ADDR, &midi_ch);
 
     // midi variables
     sys.midi_channel = midi_ch;
@@ -81,8 +82,8 @@ void System_Reset_Initialize(){
 	sys.midi_note_input = 0;
 	sys.midi_note_velocity = 0;
 
+    sys.audio_out = 0;
 	sys.gate = 0;
-	sys.velocity_enable = VELOCITY_EN_DEFAULT;
 	sys.gpio_reg = 0;
 
     DAC_Register_Init();
@@ -92,6 +93,8 @@ void System_Reset_Initialize(){
 	HAL_GPIO_WritePin(RED_LED_PORT, RED_LED_PIN, SET); // red
 
 	HAL_GPIO_WritePin(GPIOB, GPIO_PIN_14, SET); // enable analog power supply
+
+    HAL_Delay(250);
 
 	GPIO_Register_Init();
 
@@ -110,6 +113,9 @@ void System_Reset_Handler(){
     sys.reset_state = 1;
 
     HAL_TIM_Base_Start_IT(&htim6); // start LED timer
+
+    sys.audio_out = 0;
+    Audio_Output_Control();
 
     DAC_Shutdown();
 

@@ -122,6 +122,10 @@ void Synth_Reset_Initialize() {
 
     Synth_Initialize_Preset();
 
+    // enable audio out
+    sys.audio_out = 1;
+    Audio_Output_Control();
+
     return;
 }
 
@@ -197,6 +201,9 @@ int Synth_Initialize_Preset() {
     synth.env_release_rate    = ENV_RELEASE_RATE_DEFAULT;
     synth.env_decay_rate      = ENV_DECAY_RATE_DEFAULT;
 
+    // velocity enable
+    sys.velocity_enable       = VELOCITY_EN_DEFAULT;
+
     Mixer_Digital_Pot_Control();
 
     Filter_Mod_Source_Control();
@@ -213,6 +220,14 @@ int Synth_Initialize_Preset() {
     Envelope_Digital_Pot_Control();
 
     return 0;
+}
+
+void Audio_Output_Control() {
+
+    // select audio output enable; true = output enabled, false = output disabled
+    sys.gpio_reg = GPIO_State_Change(AUDIO_OUT_PORT, sys.gpio_reg, AUDIO_OUT_PIN, sys.audio_out == 1);
+
+    return;
 }
 
 void Mixer_Digital_Pot_Control() {

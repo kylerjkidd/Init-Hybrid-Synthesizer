@@ -1,2 +1,2 @@
 ../Core/Src/midi.c:43:6:MIDI_Decode_Handler	5
-../Core/Src/midi.c:106:6:HAL_UART_RxCpltCallback	3
+../Core/Src/midi.c:100:6:HAL_UART_RxCpltCallback	3

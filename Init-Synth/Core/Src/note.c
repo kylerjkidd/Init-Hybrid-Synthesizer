@@ -35,18 +35,23 @@
 #include "synth.h"
 #include "system.h"
 
+// waveform parameters
 Oscillator osc;
 
-// double buffer for DMA M_PIng-pong operation
+// waveform state
+static Oscillator DAC_L; // oscillator 1
+static Oscillator DAC_R; // oscillator 2
+
+// double buffer for DMA ping-pong operation
 // each sample needs left and right channel data
 int16_t audio_buffer[BUFFER_SIZE * 2];
 
+// constants for phase calculations
+#define MAX_PHASE 0x80000000  // Directly specify the value
+#define PHASE_TO_FLOAT (2.0f * M_PI / (float)MAX_PHASE)
+
 // maximum signal intensity
 float max_amplitude = MAX_COUNTS;
-
-// Waveform state
-static Oscillator DAC_L; // oscillator 1
-static Oscillator DAC_R; // oscillator 2
 
 float Calculate_Frequency(float note_number) {
     return A4_FREQ * powf(2.0, (note_number - 69.0) / 12.0); // MIDI note number for A4 is 69
@@ -113,10 +118,6 @@ void Set_Waveform_Parameters(Oscillator *osc, int type, float freq, float duty, 
 
     return;
 }
-
-// constants for phase calculations
-#define MAX_PHASE 0x80000000  // Directly specify the value
-#define PHASE_TO_FLOAT (2.0f * M_PI / (float)MAX_PHASE)
 
 // generate individual samples according to the phase and waveform parameters
 int16_t Generate_Sample(Oscillator *osc, uint32_t phase) {

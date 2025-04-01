@@ -60,7 +60,7 @@ void System_Reset_Initialize(){
 	sys.midi_buf[3] = 0;
 	sys.temp_buf[3] = 0;
 	sys.temp_buf_index = 0;
-	sys.expected_bytes = 0;
+	sys.dma_rx_pos = 0;
 
 	// communication status flags
 	sys.usb_data_present = 0;

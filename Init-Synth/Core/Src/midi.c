@@ -33,16 +33,10 @@
 #include "serial.h"
 #include "system.h"
 
-struct {
-    uint32_t uart_interrupts;
-    uint32_t complete_messages;
-    uint32_t decoded_messages;
-    uint32_t error_messages;
-} debug_counts = {0};
+extern UART_HandleTypeDef huart2;
+extern DMA_HandleTypeDef hdma_usart2_rx;
 
 void MIDI_Decode_Handler() {
-
-    debug_counts.decoded_messages++;
 
     int error_check = 1;
 
@@ -99,30 +93,14 @@ void MIDI_Decode_Handler() {
 
 void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart) {
 
-    debug_counts.uart_interrupts++;
+    // load bytes into MIDI buffer
+    sys.midi_buf[0] = sys.temp_buf[0];
+    sys.midi_buf[1] = sys.temp_buf[1];
+    sys.midi_buf[2] = sys.temp_buf[2];
 
-    sys.midi_buf[sys.temp_buf_index] = sys.temp_buf[0]; // store the received byte into midi_buf
+    sys.midi_data_present = 1;
 
-    // check for reset command input
-    if (sys.temp_buf[0] == 'R') {
-        sys.midi_data_present = 1; // set flag
-        sys.temp_buf_index = 0;
-    }
-
-    // increment the buffer index
-    ++sys.temp_buf_index;
-
-    if (sys.temp_buf_index >= 3) {
-        sys.temp_buf_index = 0; // reset index after storing 3 bytes (to start a new group)
-        sys.midi_data_present = 1; // set flag to indicate a complete command has been entered
-
-        debug_counts.complete_messages++;
-
-    }
-
-    // reset interrupt for next byte
-    HAL_UART_Receive_IT(&huart2, sys.temp_buf, 1);
+    HAL_UART_Receive_DMA(&huart2, sys.temp_buf, 3);
 
     return;
 }
-

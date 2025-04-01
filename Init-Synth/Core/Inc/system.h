@@ -114,7 +114,7 @@ typedef struct {
 	uint8_t midi_buf[3];
 	uint8_t temp_buf[3];
 	int temp_buf_index;
-	int expected_bytes;
+	int dma_rx_pos;
 
 	// communication status flags
 	int usb_data_present;

@@ -35,6 +35,7 @@
 #include "note.h"
 #include "preset.h"
 #include "serial.h"
+#include "sequencer.h"
 #include "synth.h"
 #include "system.h"
 
@@ -828,7 +829,17 @@ int Sequencer_Command_Handler(int address, int data) {
             }
 
             return error_check;
-        case '2': // read back sequencer value
+        case '2': // start sequencer
+
+            error_check = Command_Error_Check(MAX_RANGE_CHECK, data, 1);
+
+            if (error_check == 0) {
+                sys.seq_status = data;
+                Sequencer_Control();
+            }
+
+            return error_check;
+        case '3': // read back sequencer value
 
             error_check = Command_Error_Check(NUMBER_CHECK, data, 1);
 

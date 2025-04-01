@@ -125,6 +125,7 @@ typedef struct {
 	uint8_t seq_note_buffer[16];
 	uint8_t seq_vel_buffer[16];
 	uint8_t tempo;
+	int seq_status;
 
 	// midi variables
 	int midi_channel;

@@ -1,6 +1,6 @@
 /*
  ******************************************************************************
- * @file           : sequencer.c
+ * @file           : eeprom.c
  * @brief          : step sequencer functions
  ******************************************************************************
  * @attention
@@ -22,3 +22,30 @@
  ******************************************************************************
  */
 
+#include "tim.h"
+
+#include "system.h"
+#include "sequencer.h"
+
+void Sequencer_Control(){
+
+    sys.seq_status ? Start_Sequencer_Counter() : Stop_Sequencer_Counter();
+
+    return;
+}
+
+void Start_Sequencer_Counter(){
+
+    HAL_TIM_Base_Start_IT(&htim7); // start timer for sequencer
+
+    return;
+}
+
+void Stop_Sequencer_Counter(){
+
+    HAL_TIM_Base_Stop_IT(&htim7); // stop timer for sequencer
+
+    __HAL_TIM_SET_COUNTER(&htim7, 0); // reset counter to zero
+
+    return;
+}

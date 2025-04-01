@@ -120,7 +120,7 @@ int main(void)
 
     HAL_TIM_Base_Start_IT(&htim6); // start timer for LED control
 
-    HAL_TIM_Base_Start_IT(&htim7); // start timer for sequencer
+    //HAL_TIM_Base_Start_IT(&htim7); // start timer for sequencer
 
     System_Reset_Initialize();
 

@@ -71,6 +71,7 @@ void System_Reset_Initialize(){
 	sys.seq_note_buffer[16] = 0;
     sys.seq_vel_buffer[16] = 0;
     sys.tempo = 120;
+    sys.seq_status = 0;
 
     // read stored MIDI channel from EEPROM
     uint8_t midi_ch;
@@ -308,8 +309,7 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim){
 
     if(htim == &htim7){
 
-        if(sys.red_led_state == 1);
-
+        HAL_GPIO_TogglePin(GRN_LED_PORT, GRN_LED_PIN);
     }
 
     return;

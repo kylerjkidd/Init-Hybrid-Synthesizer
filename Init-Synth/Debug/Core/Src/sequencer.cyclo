@@ -1,0 +1,3 @@
+../Core/Src/sequencer.c:30:6:Sequencer_Control	2
+../Core/Src/sequencer.c:37:6:Start_Sequencer_Counter	1
+../Core/Src/sequencer.c:44:6:Stop_Sequencer_Counter	1

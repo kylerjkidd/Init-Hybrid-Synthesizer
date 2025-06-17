@@ -829,7 +829,17 @@ int Sequencer_Command_Handler(int address, int data) {
             }
 
             return error_check;
-        case '2': // start sequencer
+        case '2': // set sequencer tempo
+
+            error_check = Command_Error_Check(MAX_RANGE_CHECK, data, 140);
+
+            if (error_check == 0) {
+                sys.seq_tempo = data + 40;
+                Update_Sequencer_Tempo();
+            }
+
+            return error_check;
+        case '3': // start/stop sequencer; true = start, false = stop
 
             error_check = Command_Error_Check(MAX_RANGE_CHECK, data, 1);
 
@@ -839,9 +849,9 @@ int Sequencer_Command_Handler(int address, int data) {
             }
 
             return error_check;
-        case '3': // read back sequencer value
+        case '4': // read back sequencer value
 
-            error_check = Command_Error_Check(NUMBER_CHECK, data, 1);
+            error_check = Command_Error_Check(NUMBER_CHECK, data, 2);
 
             if (error_check == 0) {
                 Sequencer_Value_Query(data);
@@ -865,6 +875,9 @@ void Sequencer_Value_Query(int data) {
     switch (data) {
         case '1': // return MIDI channel
             return_data[2] = sys.midi_channel;
+            break;
+        case '2': // return sequencer tempo
+            return_data[2] = sys.seq_tempo;
             break;
         default:  // do nothing on invalid command
 

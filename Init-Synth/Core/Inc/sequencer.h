@@ -26,6 +26,10 @@
 #ifndef INC_SEQUENCER_H_
 #define INC_SEQUENCER_H_
 
+void Update_Sequencer_Tempo();
+void Sequencer_Control();
 
+void Start_Sequencer_Counter();
+void Stop_Sequencer_Counter();
 
 #endif /* INC_SEQUENCER_H_ */

@@ -47,7 +47,8 @@ Core/Src/system.o: ../Core/Src/system.c ../Core/Inc/gpio.h \
  C:/Users/Implacable/STM32CubeIDE/workspace_1.15.0/Init-Test-2/Drivers/Audio_DAC/audiodac.h \
  C:/Users/Implacable/Documents/GitHub/Init-Hybrid-Synthesizer/Init-Synth/Drivers/EEPROM/eeprom.h \
  ../Core/Inc/synth.h ../Core/Inc/system.h \
- C:/Users/Implacable/STM32CubeIDE/workspace_1.15.0/Init-Test-2/Drivers/GPIO_XPNDR/gpioxpndr.h
+ C:/Users/Implacable/STM32CubeIDE/workspace_1.15.0/Init-Test-2/Drivers/GPIO_XPNDR/gpioxpndr.h \
+ ../Core/Inc/sequencer.h
 ../Core/Inc/gpio.h:
 ../Core/Inc/main.h:
 ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal.h:
@@ -102,3 +103,4 @@ C:/Users/Implacable/Documents/GitHub/Init-Hybrid-Synthesizer/Init-Synth/Drivers/
 ../Core/Inc/synth.h:
 ../Core/Inc/system.h:
 C:/Users/Implacable/STM32CubeIDE/workspace_1.15.0/Init-Test-2/Drivers/GPIO_XPNDR/gpioxpndr.h:
+../Core/Inc/sequencer.h:

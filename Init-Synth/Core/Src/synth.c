@@ -92,20 +92,16 @@ void Digital_Pot_Wiper_Set(int pot_address, int wiper_code, int invert) {
             break;
     }
 
-    //HAL_GPIO_WritePin(TP0_PORT, TP0_PIN, RESET); // test point
     HAL_GPIO_WritePin(CSn_PORT, CSn_PIN, RESET);
 
     HAL_SPI_Transmit(&hspi3, (uint8_t*) spi_buf, 1, 10);
 
-    //HAL_GPIO_WritePin(TP0_PORT, TP0_PIN, SET); // test point
     HAL_GPIO_WritePin(CSn_PORT, CSn_PIN, SET);
 
     return;
 }
 
 void Synth_Reset_Initialize() {
-
-    HAL_GPIO_WritePin(TP0_PORT, TP0_PIN, SET); // test point
 
     // initialize all chip select lines
     HAL_GPIO_WritePin(CS0_PORT,  CS0_PIN,  SET);

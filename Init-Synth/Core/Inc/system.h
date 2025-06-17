@@ -86,7 +86,7 @@ typedef enum {
 #define SERIAL_CMD_ECHO_DEFAULT     0
 #define MIDI_TX_POL_DEFAULT         0
 #define MIDI_TX_EN_DEFAULT          1
-#define VELOCITY_EN_DEFAULT         1
+#define VELOCITY_EN_DEFAULT         0
 
 // ===========================================================================================================
 // system parameters struct declaration
@@ -124,7 +124,9 @@ typedef struct {
 	// step sequencer variables
 	uint8_t seq_note_buffer[16];
 	uint8_t seq_vel_buffer[16];
-	uint8_t tempo;
+	uint8_t seq_tempo;
+	int seq_index;
+	int seq_status;
 
 	// midi variables
 	int midi_channel;

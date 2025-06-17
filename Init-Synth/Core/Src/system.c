@@ -32,6 +32,7 @@
 #include "audiodac.h"
 #include "eeprom.h"
 #include "gpioxpndr.h"
+#include "sequencer.h"
 #include "synth.h"
 #include "system.h"
 
@@ -70,7 +71,9 @@ void System_Reset_Initialize(){
     // step sequencer variables
 	sys.seq_note_buffer[16] = 0;
     sys.seq_vel_buffer[16] = 0;
-    sys.tempo = 120;
+    sys.seq_tempo = 120;
+    sys.seq_status = 0;
+    sys.seq_index = 0;
 
     // read stored MIDI channel from EEPROM
     uint8_t midi_ch;
@@ -99,6 +102,7 @@ void System_Reset_Initialize(){
 	GPIO_Register_Init();
 
 	Write_Protect_Control();
+	Update_Sequencer_Tempo();
 	MIDI_Port_Control();
 	Gate_Control();
 
@@ -308,7 +312,51 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim){
 
     if(htim == &htim7){
 
-        if(sys.red_led_state == 1);
+        // Only process if sequencer is running
+        if(sys.seq_status) {
+
+            //uint8_t test_seq[16] = {0x45, 0x46, 0x47, 0x48, 0x49, 0x4A, 0x4B, 0x4C, 0x4D, 0x4E, 0x4F, 0x50, 0x51, 0x52, 0x53, 0x54};
+
+            // Stop current note
+            //Stop_Synth();
+
+            sys.seq_index++;
+
+//            if(sys.seq_index > 15){
+//                sys.seq_index = 0;
+//            }
+
+            if(sys.seq_index > 15){
+                sys.seq_index = 0;
+            }
+
+            // Check if there's a note at this sequence position
+            // (assuming you have a sequence array or similar)
+            //sys.midi_note_input = test_seq[sys.seq_index];
+            sys.midi_note_input = 0x45 + sys.seq_index;
+            //Start_Synth();
+
+            if(sys.seq_index % 2 == 0){
+                Start_Synth();
+                HAL_GPIO_WritePin(TP0_PORT, TP0_PIN, SET);
+                HAL_GPIO_WritePin(GRN_LED_PORT, GRN_LED_PIN, SET);
+
+            }
+            else{
+                //Stop_Synth();
+                HAL_GPIO_WritePin(TP0_PORT, TP0_PIN, RESET);
+                HAL_GPIO_WritePin(GRN_LED_PORT, GRN_LED_PIN, RESET);
+
+            }
+
+        }
+
+        //HAL_GPIO_TogglePin(TP0_PORT, TP0_PIN);
+        //HAL_GPIO_WritePin(TP0_PORT, TP0_PIN, SET);
+        //HAL_GPIO_WritePin(TP0_PORT, TP0_PIN, RESET);
+
+        //HAL_GPIO_WritePin(GRN_LED_PORT, GRN_LED_PIN, SET);
+        //HAL_GPIO_WritePin(GRN_LED_PORT, GRN_LED_PIN, RESET);
 
     }
 

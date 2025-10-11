@@ -117,11 +117,6 @@ void Serial_Command_Handler() {
             error_check = Preset_Command_Handler(address_byte, data_byte);
 
             break;
-        case 'Q': // sequencer command
-
-            error_check = Sequencer_Command_Handler(address_byte, data_byte);
-
-            break;
         case 'R': // reset command
 
             System_Reset_Handler();
@@ -805,68 +800,6 @@ int Preset_Command_Handler(int address, int data) {
     }
 
     return error_check;
-}
-
-// ===========================================================================================================
-// Q - sequencer settings functions
-
-int Sequencer_Command_Handler(int address, int data) {
-
-    int error_check = 1;
-    uint8_t byte = data;
-
-    switch (address) {
-        case '1': // write MIDI channel (if write protect is off)
-
-            error_check = Command_Error_Check(MAX_RANGE_CHECK, data, 15);
-
-            if (sys.write_protect == 1) {
-                error_check = 1;
-            } else {
-                sys.midi_channel = data;
-                error_check = EEPROM_Write_Byte(SYSTEM_BLOCK, MIDI_CHANNEL_ADDR, &byte);
-            }
-
-            return error_check;
-        case '2': // read back sequencer value
-
-            error_check = Command_Error_Check(NUMBER_CHECK, data, 1);
-
-            if (error_check == 0) {
-                Sequencer_Value_Query(data);
-                sys.value_returned = 1; // tell the serial handler a response has been sent
-            }
-
-            return error_check;
-        default:
-            // do nothing on invalid command
-
-            return error_check;
-    }
-
-    return error_check;
-}
-
-void Sequencer_Value_Query(int data) {
-
-    uint8_t return_data[3] = { 'Q', data, 0 };
-
-    switch (data) {
-        case '1': // return MIDI channel
-            return_data[2] = sys.midi_channel;
-            break;
-        default:  // do nothing on invalid command
-
-            break;
-    }
-
-    CDC_Transmit_FS(return_data, 3); // transmit return message
-
-    if (sys.midi_tx_en == 1) { // send return message if enabled
-        HAL_UART_Transmit(&huart2, return_data, 3, 1000);
-    }
-
-    return;
 }
 
 // ===========================================================================================================

@@ -139,7 +139,7 @@ int16_t Generate_Sample(Oscillator *osc, uint32_t phase) {
     // Apply FM modulation to the carrier phase if enabled
     float modified_phase;
     if (osc->fm_enable) {
-        modified_phase = osc_phase + fm_mod;
+        modified_phase = (float)phase * PHASE_TO_FLOAT + fm_mod;
     } else {
         modified_phase = (float)phase * PHASE_TO_FLOAT;
     }

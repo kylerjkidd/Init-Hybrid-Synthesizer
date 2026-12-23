@@ -1,6 +1,0 @@
-../Drivers/Audio_DAC/audiodac.c:30:6:DAC_Register_Write	40	static
-../Drivers/Audio_DAC/audiodac.c:41:9:DAC_Register_Read	40	static
-../Drivers/Audio_DAC/audiodac.c:50:6:DAC_Register_Init	8	static
-../Drivers/Audio_DAC/audiodac.c:79:6:DAC_Channel_Level	24	static
-../Drivers/Audio_DAC/audiodac.c:90:6:DAC_Channel_Mute	24	static
-../Drivers/Audio_DAC/audiodac.c:105:6:DAC_Shutdown	8	static

@@ -1,7 +1,0 @@
-../Core/Src/preset.c:35:5:Synth_Settings_Readback	3
-../Core/Src/preset.c:71:5:Preset_Init	4
-../Core/Src/preset.c:152:5:Preset_Clear	3
-../Core/Src/preset.c:166:6:Preset_Load	1
-../Core/Src/preset.c:186:5:Preset_Write	5
-../Core/Src/preset.c:222:5:Preset_Read	6
-../Core/Src/preset.c:259:9:XOR_Checksum	2

@@ -1,4 +1,0 @@
-../Drivers/GPIO_XPNDR/gpioxpndr.c:30:6:GPIO_Register_Write	1
-../Drivers/GPIO_XPNDR/gpioxpndr.c:41:9:GPIO_Register_Read	1
-../Drivers/GPIO_XPNDR/gpioxpndr.c:50:6:GPIO_Register_Init	1
-../Drivers/GPIO_XPNDR/gpioxpndr.c:61:10:GPIO_State_Change	6
